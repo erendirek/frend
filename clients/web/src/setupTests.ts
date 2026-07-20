@@ -41,3 +41,13 @@ Object.defineProperty(window, "localStorage", {
   value: memoryStorage,
   configurable: true,
 });
+
+// jsdom doesn't implement ResizeObserver, which @tanstack/react-virtual needs
+// to measure rendered items. A no-op stub is enough for component tests,
+// which don't depend on real layout measurements.
+class ResizeObserverStub implements ResizeObserver {
+  observe(): void {}
+  unobserve(): void {}
+  disconnect(): void {}
+}
+globalThis.ResizeObserver = ResizeObserverStub;
