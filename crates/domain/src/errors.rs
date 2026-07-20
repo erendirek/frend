@@ -23,3 +23,23 @@ pub enum AuthError {
     #[error("storage error: {0}")]
     Storage(String),
 }
+
+#[derive(Debug, Error, PartialEq, Eq)]
+pub enum GuildError {
+    #[error("name must be between 1 and 100 characters")]
+    InvalidName,
+    #[error("guild not found")]
+    NotFound,
+    #[error("channel not found")]
+    ChannelNotFound,
+    #[error("you are not a member of this guild")]
+    NotAMember,
+    #[error("only the guild owner can do this")]
+    NotOwner,
+    #[error("already a member of this guild")]
+    AlreadyMember,
+    #[error("the owner cannot leave their own guild")]
+    OwnerCannotLeave,
+    #[error("storage error: {0}")]
+    Storage(String),
+}

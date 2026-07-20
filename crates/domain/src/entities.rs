@@ -27,3 +27,37 @@ impl RefreshToken {
         self.revoked_at.is_none() && self.expires_at > now
     }
 }
+
+pub const ROLE_OWNER: &str = "owner";
+pub const ROLE_MEMBER: &str = "member";
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Guild {
+    pub id: Uuid,
+    pub name: String,
+    pub owner_id: Uuid,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Channel {
+    pub id: Uuid,
+    pub guild_id: Uuid,
+    pub name: String,
+    pub created_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GuildMember {
+    pub guild_id: Uuid,
+    pub user_id: Uuid,
+    pub role: String,
+    pub joined_at: DateTime<Utc>,
+}
+
+impl GuildMember {
+    pub fn is_owner(&self) -> bool {
+        self.role == ROLE_OWNER
+    }
+}

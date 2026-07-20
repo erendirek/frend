@@ -1,0 +1,118 @@
+//! Integration tests against a real Postgres (see `services.postgres` in CI / `just up` locally).
+
+use frend_db::{PgChannelRepository, PgGuildRepository, PgUserRepository};
+use frend_domain::entities::Guild;
+use frend_domain::errors::GuildError;
+use frend_domain::ports::{ChannelRepository, GuildRepository, UserRepository};
+use uuid::Uuid;
+
+async fn test_pool() -> sqlx::PgPool {
+    let database_url = std::env::var("DATABASE_URL")
+        .expect("DATABASE_URL must be set (see .env.example / just up)");
+    let pool = frend_db::connect(&database_url)
+        .await
+        .expect("failed to connect to Postgres");
+    frend_db::MIGRATOR
+        .run(&pool)
+        .await
+        .expect("failed to run migrations");
+    pool
+}
+
+fn unique_suffix() -> String {
+    Uuid::new_v4().simple().to_string()
+}
+
+async fn create_guild(pool: &sqlx::PgPool) -> Guild {
+    let suffix = unique_suffix();
+    let owner = PgUserRepository::new(pool.clone())
+        .create(
+            &format!("owner-{suffix}"),
+            &format!("owner-{suffix}@example.com"),
+            "hashed-password",
+        )
+        .await
+        .expect("user creation should succeed");
+    PgGuildRepository::new(pool.clone())
+        .create(&format!("guild-{suffix}"), owner.id)
+        .await
+        .expect("guild creation should succeed")
+}
+
+#[tokio::test]
+async fn creates_and_lists_channels_for_a_guild() {
+    let pool = test_pool().await;
+    let guild = create_guild(&pool).await;
+    let repo = PgChannelRepository::new(pool);
+
+    let created = repo
+        .create(guild.id, "general")
+        .await
+        .expect("create should succeed");
+    assert_eq!(created.name, "general");
+    assert_eq!(created.guild_id, guild.id);
+
+    let found = repo
+        .find_by_id(created.id)
+        .await
+        .expect("find_by_id should succeed")
+        .expect("channel should be found");
+    assert_eq!(found.id, created.id);
+
+    let listed = repo
+        .list_for_guild(guild.id)
+        .await
+        .expect("list should succeed");
+    assert_eq!(listed.len(), 1);
+    assert_eq!(listed[0].id, created.id);
+}
+
+#[tokio::test]
+async fn updates_channel_name() {
+    let pool = test_pool().await;
+    let guild = create_guild(&pool).await;
+    let repo = PgChannelRepository::new(pool);
+
+    let created = repo
+        .create(guild.id, "old-name")
+        .await
+        .expect("create should succeed");
+
+    let updated = repo
+        .update_name(created.id, "new-name")
+        .await
+        .expect("update should succeed");
+    assert_eq!(updated.name, "new-name");
+}
+
+#[tokio::test]
+async fn update_name_on_missing_channel_returns_not_found() {
+    let pool = test_pool().await;
+    let repo = PgChannelRepository::new(pool);
+
+    let result = repo.update_name(Uuid::new_v4(), "new-name").await;
+
+    assert_eq!(result.unwrap_err(), GuildError::ChannelNotFound);
+}
+
+#[tokio::test]
+async fn deletes_a_channel() {
+    let pool = test_pool().await;
+    let guild = create_guild(&pool).await;
+    let repo = PgChannelRepository::new(pool);
+
+    let created = repo
+        .create(guild.id, "to-delete")
+        .await
+        .expect("create should succeed");
+
+    repo.delete(created.id)
+        .await
+        .expect("delete should succeed");
+
+    let found = repo
+        .find_by_id(created.id)
+        .await
+        .expect("query should succeed");
+    assert!(found.is_none());
+}

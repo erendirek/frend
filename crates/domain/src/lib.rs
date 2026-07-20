@@ -13,8 +13,8 @@ pub use ports::*;
 
 #[cfg(test)]
 mod tests {
-    use super::dto::RegisterRequest;
-    use super::errors::AuthError;
+    use super::dto::{CreateChannelRequest, CreateGuildRequest, RegisterRequest};
+    use super::errors::{AuthError, GuildError};
 
     fn valid_request() -> RegisterRequest {
         RegisterRequest {
@@ -54,5 +54,45 @@ mod tests {
             ..valid_request()
         };
         assert_eq!(req.validate(), Err(AuthError::PasswordTooShort));
+    }
+
+    #[test]
+    fn accepts_valid_guild_name() {
+        let req = CreateGuildRequest {
+            name: "My Guild".to_string(),
+        };
+        assert!(req.validate().is_ok());
+    }
+
+    #[test]
+    fn rejects_blank_guild_name() {
+        let req = CreateGuildRequest {
+            name: "   ".to_string(),
+        };
+        assert_eq!(req.validate(), Err(GuildError::InvalidName));
+    }
+
+    #[test]
+    fn rejects_overlong_guild_name() {
+        let req = CreateGuildRequest {
+            name: "a".repeat(101),
+        };
+        assert_eq!(req.validate(), Err(GuildError::InvalidName));
+    }
+
+    #[test]
+    fn accepts_valid_channel_name() {
+        let req = CreateChannelRequest {
+            name: "general".to_string(),
+        };
+        assert!(req.validate().is_ok());
+    }
+
+    #[test]
+    fn rejects_blank_channel_name() {
+        let req = CreateChannelRequest {
+            name: "".to_string(),
+        };
+        assert_eq!(req.validate(), Err(GuildError::InvalidName));
     }
 }
