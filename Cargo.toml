@@ -12,9 +12,9 @@
 [workspace]
 resolver = "2"
 members = [
-    # "crates/domain",
-    # "crates/db",
-    # "services/api",
+    "crates/domain",
+    "crates/db",
+    "services/api",
     # "services/media",
 ]
 
@@ -27,15 +27,17 @@ authors = ["frend contributors"]
 repository = ""
 
 [workspace.dependencies]
-# Common versions to be filled in during Phase 0. Example skeleton:
-# tokio      = { version = "1", features = ["full"] }
-# axum       = { version = "0.7" }
-# sqlx       = { version = "0.8", features = ["runtime-tokio", "postgres", "uuid", "chrono", "macros", "migrate"] }
-# serde      = { version = "1", features = ["derive"] }
-# serde_json = "1"
-# utoipa     = { version = "5" }
-# thiserror  = "2"
-# tracing    = "0.1"
+tokio             = { version = "1", features = ["full"] }
+axum              = { version = "0.7" }
+tower             = { version = "0.5" }
+sqlx              = { version = "0.8", features = ["runtime-tokio", "tls-rustls", "postgres", "uuid", "chrono", "macros", "migrate"] }
+serde             = { version = "1", features = ["derive"] }
+serde_json        = "1"
+thiserror         = "2"
+tracing           = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+dotenvy           = "0.15"
+# utoipa          = { version = "5" } # Phase 1
 
 [profile.release]
 opt-level = 3

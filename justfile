@@ -1,7 +1,7 @@
 # frend — task runner (https://github.com/casey/just)
 # Run `just` or `just --list` to see available recipes.
 #
-# NOTE: recipes are skeletons; they get filled in as the relevant crate/package is created.
+# NOTE: openapi/gen-client/e2e are still skeletons — they land in Phase 1/4.
 
 set dotenv-load := true
 
@@ -25,13 +25,18 @@ logs:
 
 # --- Development ---
 
-# Develop backend + web together (filled in during Phase 0)
+# Develop backend + web together
 dev: up
-    @echo "TODO: start api and web dev servers in parallel (Phase 0)"
+    #!/usr/bin/env bash
+    set -euo pipefail
+    trap 'kill 0' EXIT
+    cargo run -p frend-api &
+    pnpm --filter @frend/web dev &
+    wait
 
 # Run the backend
 api:
-    @echo "TODO: cargo run -p frend-api (Phase 0)"
+    cargo run -p frend-api
 
 # Run the web client
 web:
@@ -69,11 +74,11 @@ check: fmt lint test
 
 # Apply migrations (requires sqlx-cli: `cargo install sqlx-cli`)
 migrate:
-    @echo "TODO: sqlx migrate run (Phase 0/1)"
+    sqlx migrate run --source crates/db/migrations
 
 # Create a new migration: just migrate-new create_users
 migrate-new name:
-    @echo "TODO: sqlx migrate add {{name}}"
+    sqlx migrate add --source crates/db/migrations {{name}}
 
 # --- Contract / codegen ---
 
