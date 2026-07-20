@@ -1,0 +1,171 @@
+import type { InfiniteData, QueryClient } from "@tanstack/react-query";
+import type { components } from "@frend/api-client";
+
+type Message = components["schemas"]["MessageResponse"];
+
+type ClientOp =
+  | { op: "IDENTIFY"; d: { token: string } }
+  | { op: "SUBSCRIBE"; d: { channel_id: string } }
+  | { op: "UNSUBSCRIBE"; d: { channel_id: string } };
+
+type ServerEvent =
+  | { op: "READY"; d: { user_id: string } }
+  | { op: "MESSAGE_CREATE"; d: { message: Message } }
+  | { op: "PRESENCE_UPDATE"; d: { channel_id: string; user_ids: string[] } }
+  | { op: "ERROR"; d: { message: string } };
+
+export type GatewayStatus = "idle" | "connecting" | "open" | "reconnecting" | "closed";
+
+const BASE_BACKOFF_MS = 500;
+const MAX_BACKOFF_MS = 8000;
+
+// Owns the live WS connection to `/gateway` (see services/api/src/gateway/mod.rs
+// for the authoritative protocol). Not a React hook itself so the connection
+// survives component remounts; useGatewayConnection wraps it for lifecycle.
+export class Gateway {
+  private ws: WebSocket | null = null;
+  private status: GatewayStatus = "idle";
+  private token: string | null = null;
+  private subscribedChannelId: string | null = null;
+  private reconnectAttempt = 0;
+  private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  private closedIntentionally = false;
+  private readonly listeners = new Set<(status: GatewayStatus) => void>();
+
+  constructor(
+    private readonly queryClient: QueryClient,
+    private readonly url: string,
+    private readonly onAuthError: () => void,
+  ) {}
+
+  onStatusChange(listener: (status: GatewayStatus) => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  getStatus(): GatewayStatus {
+    return this.status;
+  }
+
+  connect(token: string) {
+    this.token = token;
+    this.closedIntentionally = false;
+    this.open();
+  }
+
+  // No-op if already subscribed to this channel; otherwise unsubscribes the
+  // previous channel (if the socket is open) and subscribes to the new one.
+  // The channel id is remembered regardless of connection state so a
+  // subsequent reconnect can resubscribe once READY arrives.
+  subscribeToChannel(channelId: string | null) {
+    if (this.subscribedChannelId === channelId) {
+      return;
+    }
+    if (this.subscribedChannelId && this.status === "open") {
+      this.send({ op: "UNSUBSCRIBE", d: { channel_id: this.subscribedChannelId } });
+    }
+    this.subscribedChannelId = channelId;
+    if (channelId && this.status === "open") {
+      this.send({ op: "SUBSCRIBE", d: { channel_id: channelId } });
+    }
+  }
+
+  disconnect() {
+    this.closedIntentionally = true;
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+    this.ws?.close(1000);
+    this.ws = null;
+    this.setStatus("closed");
+  }
+
+  private open() {
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+    this.setStatus(this.reconnectAttempt > 0 ? "reconnecting" : "connecting");
+
+    const ws = new WebSocket(this.url);
+    this.ws = ws;
+    ws.onopen = () => {
+      this.send({ op: "IDENTIFY", d: { token: this.token! } });
+    };
+    ws.onmessage = (event: MessageEvent) => this.handleMessage(event);
+    ws.onclose = () => this.handleClose();
+  }
+
+  private handleMessage(event: MessageEvent) {
+    const serverEvent = JSON.parse(event.data as string) as ServerEvent;
+    switch (serverEvent.op) {
+      case "READY":
+        this.reconnectAttempt = 0;
+        this.setStatus("open");
+        if (this.subscribedChannelId) {
+          this.send({ op: "SUBSCRIBE", d: { channel_id: this.subscribedChannelId } });
+        }
+        break;
+      case "MESSAGE_CREATE":
+        this.applyMessageCreate(serverEvent.d.message);
+        break;
+      case "PRESENCE_UPDATE":
+        this.queryClient.setQueryData(
+          ["channels", serverEvent.d.channel_id, "presence"],
+          serverEvent.d.user_ids,
+        );
+        break;
+      case "ERROR":
+        // Only reachable before READY is our own IDENTIFY being rejected —
+        // subscribe/unsubscribe errors arrive after status is already "open".
+        // There's no in-band reauth over the gateway, so treat this as fatal.
+        if (this.status !== "open") {
+          this.closedIntentionally = true;
+          this.onAuthError();
+          this.ws?.close();
+        }
+        break;
+    }
+  }
+
+  private applyMessageCreate(message: Message) {
+    this.queryClient.setQueryData<InfiniteData<Message[]>>(
+      ["channels", message.channel_id, "messages"],
+      (old) => {
+        if (!old) {
+          return old;
+        }
+        const alreadyPresent = old.pages.some((page) => page.some((m) => m.id === message.id));
+        if (alreadyPresent) {
+          return old;
+        }
+        const [firstPage, ...restPages] = old.pages;
+        return { ...old, pages: [[message, ...firstPage], ...restPages] };
+      },
+    );
+  }
+
+  private handleClose() {
+    if (this.closedIntentionally) {
+      this.setStatus("closed");
+      return;
+    }
+    this.setStatus("reconnecting");
+    const delay = Math.min(BASE_BACKOFF_MS * 2 ** this.reconnectAttempt, MAX_BACKOFF_MS);
+    const jitter = delay * 0.2 * Math.random();
+    this.reconnectAttempt += 1;
+    this.reconnectTimer = setTimeout(() => this.open(), delay + jitter);
+  }
+
+  private send(op: ClientOp) {
+    this.ws?.send(JSON.stringify(op));
+  }
+
+  private setStatus(status: GatewayStatus) {
+    this.status = status;
+    for (const listener of this.listeners) {
+      listener(status);
+    }
+  }
+}
