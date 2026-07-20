@@ -9,6 +9,7 @@ use tower_http::cors::CorsLayer;
 
 mod error;
 mod extractors;
+mod gateway;
 mod guild_authz;
 mod jwt;
 pub mod openapi;
@@ -58,6 +59,11 @@ pub fn app(pool: PgPool) -> Router {
             "/guilds/:guild_id/channels/:channel_id",
             patch(routes::channels::update_channel).delete(routes::channels::delete_channel),
         )
+        .route(
+            "/channels/:channel_id/messages",
+            get(routes::messages::list_messages).post(routes::messages::create_message),
+        )
+        .route("/gateway", get(gateway::ws_handler))
         .layer(CorsLayer::permissive())
         .with_state(state)
 }

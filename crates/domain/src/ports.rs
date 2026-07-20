@@ -3,7 +3,7 @@ use std::future::Future;
 use chrono::{DateTime, Utc};
 use uuid::Uuid;
 
-use crate::entities::{Channel, Guild, GuildMember, RefreshToken, User};
+use crate::entities::{Channel, Guild, GuildMember, Message, RefreshToken, User};
 use crate::errors::{AuthError, GuildError};
 
 pub trait UserRepository {
@@ -134,4 +134,24 @@ pub trait GuildMemberRepository {
         guild_id: Uuid,
         user_id: Uuid,
     ) -> impl Future<Output = Result<(), GuildError>> + Send;
+}
+
+pub trait MessageRepository {
+    fn create(
+        &self,
+        channel_id: Uuid,
+        user_id: Uuid,
+        content: &str,
+    ) -> impl Future<Output = Result<Message, GuildError>> + Send;
+
+    /// Returns up to `limit` messages in `channel_id`, newest first. When
+    /// `before` is given, only messages older than that message (scoped to
+    /// the same channel) are returned — a `before` from another channel or
+    /// that doesn't exist simply yields an empty page, not an error.
+    fn list_for_channel(
+        &self,
+        channel_id: Uuid,
+        limit: i64,
+        before: Option<Uuid>,
+    ) -> impl Future<Output = Result<Vec<Message>, GuildError>> + Send;
 }

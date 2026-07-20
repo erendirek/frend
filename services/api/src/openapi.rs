@@ -21,6 +21,8 @@ use utoipa::{Modify, OpenApi};
         crate::routes::channels::list_channels,
         crate::routes::channels::update_channel,
         crate::routes::channels::delete_channel,
+        crate::routes::messages::create_message,
+        crate::routes::messages::list_messages,
     ),
     components(schemas(
         frend_domain::dto::RegisterRequest,
@@ -36,11 +38,14 @@ use utoipa::{Modify, OpenApi};
         frend_domain::dto::UpdateChannelRequest,
         frend_domain::dto::ChannelResponse,
         frend_domain::dto::GuildMemberResponse,
+        frend_domain::dto::CreateMessageRequest,
+        frend_domain::dto::MessageResponse,
     )),
     tags(
         (name = "auth", description = "Registration, login, and session management"),
         (name = "guilds", description = "Guild CRUD and membership"),
         (name = "channels", description = "Channel CRUD under a guild"),
+        (name = "messages", description = "Message persistence and history under a channel"),
     ),
     modifiers(&SecurityAddon)
 )]

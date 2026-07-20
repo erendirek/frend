@@ -31,3 +31,5 @@ hex = "0.4"
 [dev-dependencies]
 tower = { workspace = true, features = ["util"] }
 http-body-util = "0.1"
+tokio-tungstenite = "0.24"
+futures-util = "0.3"

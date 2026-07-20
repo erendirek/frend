@@ -1,8 +1,12 @@
+use std::sync::Arc;
+
 use frend_db::{
-    PgChannelRepository, PgGuildMemberRepository, PgGuildRepository, PgRefreshTokenRepository,
-    PgUserRepository,
+    PgChannelRepository, PgGuildMemberRepository, PgGuildRepository, PgMessageRepository,
+    PgRefreshTokenRepository, PgUserRepository,
 };
 use sqlx::PgPool;
+
+use crate::gateway::GatewayState;
 
 #[derive(Clone)]
 pub struct JwtConfig {
@@ -36,6 +40,8 @@ pub struct AppState {
     pub guild_repo: PgGuildRepository,
     pub channel_repo: PgChannelRepository,
     pub guild_member_repo: PgGuildMemberRepository,
+    pub message_repo: PgMessageRepository,
+    pub gateway: Arc<GatewayState>,
     pub jwt: JwtConfig,
 }
 
@@ -46,7 +52,9 @@ impl AppState {
             refresh_repo: PgRefreshTokenRepository::new(pool.clone()),
             guild_repo: PgGuildRepository::new(pool.clone()),
             channel_repo: PgChannelRepository::new(pool.clone()),
-            guild_member_repo: PgGuildMemberRepository::new(pool),
+            guild_member_repo: PgGuildMemberRepository::new(pool.clone()),
+            message_repo: PgMessageRepository::new(pool),
+            gateway: Arc::new(GatewayState::new()),
             jwt: JwtConfig::from_env(),
         }
     }
