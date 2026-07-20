@@ -11,11 +11,21 @@ frend-domain = { path = "../../crates/domain" }
 frend-db = { path = "../../crates/db" }
 axum = { workspace = true }
 tokio = { workspace = true }
+tower-http = { workspace = true }
+sqlx = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
 dotenvy = { workspace = true }
+uuid = { workspace = true }
+chrono = { workspace = true }
+jsonwebtoken = { workspace = true }
+argon2 = { workspace = true }
+utoipa = { workspace = true }
+rand = "0.8"
+sha2 = "0.10"
+hex = "0.4"
 
 [dev-dependencies]
 tower = { workspace = true, features = ["util"] }
