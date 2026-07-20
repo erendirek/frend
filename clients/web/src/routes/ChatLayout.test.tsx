@@ -52,7 +52,7 @@ describe("ChatLayout", () => {
       expect(useChatUiStore.getState().selectedGuildId).toBe("guild-1");
       expect(useChatUiStore.getState().selectedChannelId).toBe("channel-1");
     });
-    expect(screen.getByText("Channel channel-1")).toBeInTheDocument();
+    expect(await screen.findByLabelText("Message")).toBeInTheDocument();
   });
 
   it("selects nothing when no params are present", async () => {
@@ -68,6 +68,6 @@ describe("ChatLayout", () => {
   it("shows the gateway status", () => {
     renderAt("/app");
 
-    expect(screen.getByText("Gateway: open")).toBeInTheDocument();
+    expect(screen.getByText("Connected")).toBeInTheDocument();
   });
 });
