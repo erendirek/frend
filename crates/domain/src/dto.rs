@@ -1,9 +1,18 @@
+use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::entities::User;
-use crate::errors::AuthError;
+use crate::entities::{Channel, Guild, GuildMember, User};
+use crate::errors::{AuthError, GuildError};
+
+fn validate_name(name: &str) -> Result<(), GuildError> {
+    let trimmed = name.trim();
+    if trimmed.is_empty() || trimmed.len() > 100 {
+        return Err(GuildError::InvalidName);
+    }
+    Ok(())
+}
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 pub struct RegisterRequest {
@@ -64,6 +73,107 @@ impl From<&User> for UserProfile {
             id: user.id,
             username: user.username.clone(),
             email: user.email.clone(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize, ToSchema)]
+pub struct CreateGuildRequest {
+    pub name: String,
+}
+
+impl CreateGuildRequest {
+    pub fn validate(&self) -> Result<(), GuildError> {
+        validate_name(&self.name)
+    }
+}
+
+#[derive(Debug, Clone, Deserialize, ToSchema)]
+pub struct UpdateGuildRequest {
+    pub name: String,
+}
+
+impl UpdateGuildRequest {
+    pub fn validate(&self) -> Result<(), GuildError> {
+        validate_name(&self.name)
+    }
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub struct GuildResponse {
+    pub id: Uuid,
+    pub name: String,
+    pub owner_id: Uuid,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+}
+
+impl From<&Guild> for GuildResponse {
+    fn from(guild: &Guild) -> Self {
+        Self {
+            id: guild.id,
+            name: guild.name.clone(),
+            owner_id: guild.owner_id,
+            created_at: guild.created_at,
+            updated_at: guild.updated_at,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize, ToSchema)]
+pub struct CreateChannelRequest {
+    pub name: String,
+}
+
+impl CreateChannelRequest {
+    pub fn validate(&self) -> Result<(), GuildError> {
+        validate_name(&self.name)
+    }
+}
+
+#[derive(Debug, Clone, Deserialize, ToSchema)]
+pub struct UpdateChannelRequest {
+    pub name: String,
+}
+
+impl UpdateChannelRequest {
+    pub fn validate(&self) -> Result<(), GuildError> {
+        validate_name(&self.name)
+    }
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub struct ChannelResponse {
+    pub id: Uuid,
+    pub guild_id: Uuid,
+    pub name: String,
+    pub created_at: DateTime<Utc>,
+}
+
+impl From<&Channel> for ChannelResponse {
+    fn from(channel: &Channel) -> Self {
+        Self {
+            id: channel.id,
+            guild_id: channel.guild_id,
+            name: channel.name.clone(),
+            created_at: channel.created_at,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub struct GuildMemberResponse {
+    pub user_id: Uuid,
+    pub role: String,
+    pub joined_at: DateTime<Utc>,
+}
+
+impl From<&GuildMember> for GuildMemberResponse {
+    fn from(member: &GuildMember) -> Self {
+        Self {
+            user_id: member.user_id,
+            role: member.role.clone(),
+            joined_at: member.joined_at,
         }
     }
 }

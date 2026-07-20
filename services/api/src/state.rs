@@ -1,4 +1,7 @@
-use frend_db::{PgRefreshTokenRepository, PgUserRepository};
+use frend_db::{
+    PgChannelRepository, PgGuildMemberRepository, PgGuildRepository, PgRefreshTokenRepository,
+    PgUserRepository,
+};
 use sqlx::PgPool;
 
 #[derive(Clone)]
@@ -30,6 +33,9 @@ fn parse_env_i64(key: &str, default: i64) -> i64 {
 pub struct AppState {
     pub user_repo: PgUserRepository,
     pub refresh_repo: PgRefreshTokenRepository,
+    pub guild_repo: PgGuildRepository,
+    pub channel_repo: PgChannelRepository,
+    pub guild_member_repo: PgGuildMemberRepository,
     pub jwt: JwtConfig,
 }
 
@@ -37,7 +43,10 @@ impl AppState {
     pub fn new(pool: PgPool) -> Self {
         Self {
             user_repo: PgUserRepository::new(pool.clone()),
-            refresh_repo: PgRefreshTokenRepository::new(pool),
+            refresh_repo: PgRefreshTokenRepository::new(pool.clone()),
+            guild_repo: PgGuildRepository::new(pool.clone()),
+            channel_repo: PgChannelRepository::new(pool.clone()),
+            guild_member_repo: PgGuildMemberRepository::new(pool),
             jwt: JwtConfig::from_env(),
         }
     }

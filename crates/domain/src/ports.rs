@@ -3,8 +3,8 @@ use std::future::Future;
 use chrono::{DateTime, Utc};
 use uuid::Uuid;
 
-use crate::entities::{RefreshToken, User};
-use crate::errors::AuthError;
+use crate::entities::{Channel, Guild, GuildMember, RefreshToken, User};
+use crate::errors::{AuthError, GuildError};
 
 pub trait UserRepository {
     fn create(
@@ -55,4 +55,83 @@ pub trait RefreshTokenRepository {
     /// Revokes a token and, following `replaced_by`, every token descended
     /// from it — used when a revoked token is presented again (reuse signal).
     fn revoke_chain(&self, id: Uuid) -> impl Future<Output = Result<(), AuthError>> + Send;
+}
+
+pub trait GuildRepository {
+    fn create(
+        &self,
+        name: &str,
+        owner_id: Uuid,
+    ) -> impl Future<Output = Result<Guild, GuildError>> + Send;
+
+    fn find_by_id(
+        &self,
+        id: Uuid,
+    ) -> impl Future<Output = Result<Option<Guild>, GuildError>> + Send;
+
+    /// Lists every guild the given user is a member of (via `guild_members`).
+    fn list_for_user(
+        &self,
+        user_id: Uuid,
+    ) -> impl Future<Output = Result<Vec<Guild>, GuildError>> + Send;
+
+    fn update_name(
+        &self,
+        id: Uuid,
+        name: &str,
+    ) -> impl Future<Output = Result<Guild, GuildError>> + Send;
+
+    fn delete(&self, id: Uuid) -> impl Future<Output = Result<(), GuildError>> + Send;
+}
+
+pub trait ChannelRepository {
+    fn create(
+        &self,
+        guild_id: Uuid,
+        name: &str,
+    ) -> impl Future<Output = Result<Channel, GuildError>> + Send;
+
+    fn find_by_id(
+        &self,
+        id: Uuid,
+    ) -> impl Future<Output = Result<Option<Channel>, GuildError>> + Send;
+
+    fn list_for_guild(
+        &self,
+        guild_id: Uuid,
+    ) -> impl Future<Output = Result<Vec<Channel>, GuildError>> + Send;
+
+    fn update_name(
+        &self,
+        id: Uuid,
+        name: &str,
+    ) -> impl Future<Output = Result<Channel, GuildError>> + Send;
+
+    fn delete(&self, id: Uuid) -> impl Future<Output = Result<(), GuildError>> + Send;
+}
+
+pub trait GuildMemberRepository {
+    fn add(
+        &self,
+        guild_id: Uuid,
+        user_id: Uuid,
+        role: &str,
+    ) -> impl Future<Output = Result<GuildMember, GuildError>> + Send;
+
+    fn find(
+        &self,
+        guild_id: Uuid,
+        user_id: Uuid,
+    ) -> impl Future<Output = Result<Option<GuildMember>, GuildError>> + Send;
+
+    fn list_for_guild(
+        &self,
+        guild_id: Uuid,
+    ) -> impl Future<Output = Result<Vec<GuildMember>, GuildError>> + Send;
+
+    fn remove(
+        &self,
+        guild_id: Uuid,
+        user_id: Uuid,
+    ) -> impl Future<Output = Result<(), GuildError>> + Send;
 }

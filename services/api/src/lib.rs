@@ -1,7 +1,7 @@
 //! Axum-based main backend: REST endpoints, WS gateway, JWT auth, OpenAPI schema.
 //! Wires `frend-domain` ports to `frend-db` adapters.
 
-use axum::routing::{get, post};
+use axum::routing::{get, patch, post};
 use axum::{Json, Router};
 use serde_json::{json, Value};
 use sqlx::PgPool;
@@ -9,6 +9,7 @@ use tower_http::cors::CorsLayer;
 
 mod error;
 mod extractors;
+mod guild_authz;
 mod jwt;
 pub mod openapi;
 mod password;
@@ -30,6 +31,33 @@ pub fn app(pool: PgPool) -> Router {
         .route("/auth/refresh", post(routes::auth::refresh))
         .route("/auth/logout", post(routes::auth::logout))
         .route("/me", get(routes::auth::me))
+        .route(
+            "/guilds",
+            get(routes::guilds::list_guilds).post(routes::guilds::create_guild),
+        )
+        .route(
+            "/guilds/:guild_id",
+            get(routes::guilds::get_guild)
+                .patch(routes::guilds::update_guild)
+                .delete(routes::guilds::delete_guild),
+        )
+        .route("/guilds/:guild_id/join", post(routes::guilds::join_guild))
+        .route(
+            "/guilds/:guild_id/leave",
+            axum::routing::delete(routes::guilds::leave_guild),
+        )
+        .route(
+            "/guilds/:guild_id/members",
+            get(routes::guilds::list_members),
+        )
+        .route(
+            "/guilds/:guild_id/channels",
+            get(routes::channels::list_channels).post(routes::channels::create_channel),
+        )
+        .route(
+            "/guilds/:guild_id/channels/:channel_id",
+            patch(routes::channels::update_channel).delete(routes::channels::delete_channel),
+        )
         .layer(CorsLayer::permissive())
         .with_state(state)
 }

@@ -1,13 +1,19 @@
 //! sqlx (PostgreSQL) adapters implementing `frend-domain` ports, plus the
 //! migration mechanism.
 
-use frend_domain::errors::AuthError;
+use frend_domain::errors::{AuthError, GuildError};
 use sqlx::postgres::PgPoolOptions;
 use sqlx::PgPool;
 
+mod channel_repository;
+mod guild_member_repository;
+mod guild_repository;
 mod refresh_token_repository;
 mod user_repository;
 
+pub use channel_repository::PgChannelRepository;
+pub use guild_member_repository::PgGuildMemberRepository;
+pub use guild_repository::PgGuildRepository;
 pub use refresh_token_repository::PgRefreshTokenRepository;
 pub use user_repository::PgUserRepository;
 
@@ -31,4 +37,16 @@ fn map_sqlx_error(err: sqlx::Error) -> AuthError {
         }
     }
     AuthError::Storage(err.to_string())
+}
+
+/// Maps a raw `sqlx::Error` to a domain `GuildError`, translating unique-
+/// constraint violations (Postgres code `23505`) to the given `duplicate`
+/// variant (e.g. `AlreadyMember` for a repeat guild join).
+fn map_guild_sqlx_error(err: sqlx::Error, duplicate: GuildError) -> GuildError {
+    if let Some(db_err) = err.as_database_error() {
+        if db_err.code().as_deref() == Some("23505") {
+            return duplicate;
+        }
+    }
+    GuildError::Storage(err.to_string())
 }
