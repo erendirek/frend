@@ -1,0 +1,62 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { useChatUiStore } from "../store/chatUiStore";
+import ChatLayout from "./ChatLayout";
+
+vi.mock("../lib/useGatewayConnection", () => ({
+  useGatewayConnection: () => ({ status: "open" }),
+}));
+
+function renderAt(path: string) {
+  const queryClient = new QueryClient();
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/app/:guildId?/:channelId?" element={<ChatLayout />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+beforeEach(() => {
+  useChatUiStore.setState({
+    selectedGuildId: null,
+    selectedChannelId: null,
+    drafts: {},
+    isCreateGuildModalOpen: false,
+    isCreateChannelModalOpen: false,
+  });
+});
+
+describe("ChatLayout", () => {
+  it("mirrors the guild and channel route params into chatUiStore", async () => {
+    renderAt("/app/guild-1/channel-1");
+
+    await waitFor(() => {
+      expect(useChatUiStore.getState().selectedGuildId).toBe("guild-1");
+      expect(useChatUiStore.getState().selectedChannelId).toBe("channel-1");
+    });
+    expect(screen.getByText("Channel channel-1")).toBeInTheDocument();
+  });
+
+  it("selects nothing when no params are present", async () => {
+    renderAt("/app");
+
+    await waitFor(() =>
+      expect(useChatUiStore.getState().selectedGuildId).toBeNull(),
+    );
+    expect(useChatUiStore.getState().selectedChannelId).toBeNull();
+    expect(screen.getByText("Select a channel")).toBeInTheDocument();
+  });
+
+  it("shows the gateway status", () => {
+    renderAt("/app");
+
+    expect(screen.getByText("Gateway: open")).toBeInTheDocument();
+  });
+});

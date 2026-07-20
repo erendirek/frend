@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
 
+import ChatLayout from "./routes/ChatLayout";
 import LoginPage from "./routes/LoginPage";
 import MePage from "./routes/MePage";
 import ProtectedRoute from "./routes/ProtectedRoute";
@@ -27,6 +28,14 @@ function App() {
               element={
                 <ProtectedRoute>
                   <MePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/app/:guildId?/:channelId?"
+              element={
+                <ProtectedRoute>
+                  <ChatLayout />
                 </ProtectedRoute>
               }
             />
