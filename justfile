@@ -84,8 +84,8 @@ migrate-new name:
 
 # Generate the backend OpenAPI schema → contracts/openapi.json
 openapi:
-    @echo "TODO: export OpenAPI schema from frend-api (Phase 1)"
+    cargo run -p frend-api --bin openapi
 
 # Generate the TS client from contracts/openapi.json → packages/api-client
 gen-client:
-    @echo "TODO: generate @frend/api-client with openapi-typescript (Phase 1)"
+    pnpm --filter @frend/api-client run generate

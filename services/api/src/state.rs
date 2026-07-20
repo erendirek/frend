@@ -1,0 +1,44 @@
+use frend_db::{PgRefreshTokenRepository, PgUserRepository};
+use sqlx::PgPool;
+
+#[derive(Clone)]
+pub struct JwtConfig {
+    pub secret: String,
+    pub access_ttl_seconds: i64,
+    pub refresh_ttl_seconds: i64,
+}
+
+impl JwtConfig {
+    pub fn from_env() -> Self {
+        Self {
+            secret: std::env::var("JWT_SECRET")
+                .unwrap_or_else(|_| "dev-only-change-me".to_string()),
+            access_ttl_seconds: parse_env_i64("JWT_ACCESS_TTL_SECONDS", 900),
+            refresh_ttl_seconds: parse_env_i64("JWT_REFRESH_TTL_SECONDS", 2_592_000),
+        }
+    }
+}
+
+fn parse_env_i64(key: &str, default: i64) -> i64 {
+    std::env::var(key)
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(default)
+}
+
+#[derive(Clone)]
+pub struct AppState {
+    pub user_repo: PgUserRepository,
+    pub refresh_repo: PgRefreshTokenRepository,
+    pub jwt: JwtConfig,
+}
+
+impl AppState {
+    pub fn new(pool: PgPool) -> Self {
+        Self {
+            user_repo: PgUserRepository::new(pool.clone()),
+            refresh_repo: PgRefreshTokenRepository::new(pool),
+            jwt: JwtConfig::from_env(),
+        }
+    }
+}

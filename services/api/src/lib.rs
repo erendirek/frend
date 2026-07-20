@@ -1,13 +1,37 @@
 //! Axum-based main backend: REST endpoints, WS gateway, JWT auth, OpenAPI schema.
-//! Wires `frend-domain` ports to `frend-db` adapters. Starts in Phase 0 with `GET /health`.
+//! Wires `frend-domain` ports to `frend-db` adapters.
 
-use axum::{routing::get, Json, Router};
+use axum::routing::{get, post};
+use axum::{Json, Router};
 use serde_json::{json, Value};
+use sqlx::PgPool;
+use tower_http::cors::CorsLayer;
+
+mod error;
+mod extractors;
+mod jwt;
+pub mod openapi;
+mod password;
+mod refresh_token;
+mod routes;
+mod state;
+
+pub use state::AppState;
 
 /// Build the application router. Split out from `main` so integration tests can
 /// exercise it without binding a real socket.
-pub fn app() -> Router {
-    Router::new().route("/health", get(health))
+pub fn app(pool: PgPool) -> Router {
+    let state = AppState::new(pool);
+
+    Router::new()
+        .route("/health", get(health))
+        .route("/auth/register", post(routes::auth::register))
+        .route("/auth/login", post(routes::auth::login))
+        .route("/auth/refresh", post(routes::auth::refresh))
+        .route("/auth/logout", post(routes::auth::logout))
+        .route("/me", get(routes::auth::me))
+        .layer(CorsLayer::permissive())
+        .with_state(state)
 }
 
 async fn health() -> Json<Value> {
