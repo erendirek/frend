@@ -40,6 +40,8 @@ pub enum GuildError {
     AlreadyMember,
     #[error("the owner cannot leave their own guild")]
     OwnerCannotLeave,
+    #[error("message content must be between 1 and 4000 characters")]
+    InvalidMessageContent,
     #[error("storage error: {0}")]
     Storage(String),
 }

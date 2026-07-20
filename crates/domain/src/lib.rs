@@ -13,7 +13,9 @@ pub use ports::*;
 
 #[cfg(test)]
 mod tests {
-    use super::dto::{CreateChannelRequest, CreateGuildRequest, RegisterRequest};
+    use super::dto::{
+        CreateChannelRequest, CreateGuildRequest, CreateMessageRequest, RegisterRequest,
+    };
     use super::errors::{AuthError, GuildError};
 
     fn valid_request() -> RegisterRequest {
@@ -94,5 +96,29 @@ mod tests {
             name: "".to_string(),
         };
         assert_eq!(req.validate(), Err(GuildError::InvalidName));
+    }
+
+    #[test]
+    fn accepts_valid_message_content() {
+        let req = CreateMessageRequest {
+            content: "hello there".to_string(),
+        };
+        assert!(req.validate().is_ok());
+    }
+
+    #[test]
+    fn rejects_blank_message_content() {
+        let req = CreateMessageRequest {
+            content: "   ".to_string(),
+        };
+        assert_eq!(req.validate(), Err(GuildError::InvalidMessageContent));
+    }
+
+    #[test]
+    fn rejects_overlong_message_content() {
+        let req = CreateMessageRequest {
+            content: "a".repeat(4001),
+        };
+        assert_eq!(req.validate(), Err(GuildError::InvalidMessageContent));
     }
 }

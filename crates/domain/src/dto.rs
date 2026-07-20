@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::entities::{Channel, Guild, GuildMember, User};
+use crate::entities::{Channel, Guild, GuildMember, Message, User};
 use crate::errors::{AuthError, GuildError};
 
 fn validate_name(name: &str) -> Result<(), GuildError> {
@@ -174,6 +174,42 @@ impl From<&GuildMember> for GuildMemberResponse {
             user_id: member.user_id,
             role: member.role.clone(),
             joined_at: member.joined_at,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize, ToSchema)]
+pub struct CreateMessageRequest {
+    pub content: String,
+}
+
+impl CreateMessageRequest {
+    pub fn validate(&self) -> Result<(), GuildError> {
+        let trimmed = self.content.trim();
+        if trimmed.is_empty() || trimmed.chars().count() > 4000 {
+            return Err(GuildError::InvalidMessageContent);
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub struct MessageResponse {
+    pub id: Uuid,
+    pub channel_id: Uuid,
+    pub user_id: Uuid,
+    pub content: String,
+    pub created_at: DateTime<Utc>,
+}
+
+impl From<&Message> for MessageResponse {
+    fn from(message: &Message) -> Self {
+        Self {
+            id: message.id,
+            channel_id: message.channel_id,
+            user_id: message.user_id,
+            content: message.content.clone(),
+            created_at: message.created_at,
         }
     }
 }

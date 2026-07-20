@@ -8,12 +8,14 @@ use sqlx::PgPool;
 mod channel_repository;
 mod guild_member_repository;
 mod guild_repository;
+mod message_repository;
 mod refresh_token_repository;
 mod user_repository;
 
 pub use channel_repository::PgChannelRepository;
 pub use guild_member_repository::PgGuildMemberRepository;
 pub use guild_repository::PgGuildRepository;
+pub use message_repository::PgMessageRepository;
 pub use refresh_token_repository::PgRefreshTokenRepository;
 pub use user_repository::PgUserRepository;
 
