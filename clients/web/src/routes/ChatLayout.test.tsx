@@ -3,11 +3,16 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { apiClient } from "../lib/apiClient";
 import { useChatUiStore } from "../store/chatUiStore";
 import ChatLayout from "./ChatLayout";
 
 vi.mock("../lib/useGatewayConnection", () => ({
   useGatewayConnection: () => ({ status: "open" }),
+}));
+
+vi.mock("../lib/apiClient", () => ({
+  apiClient: { GET: vi.fn() },
 }));
 
 function renderAt(path: string) {
@@ -24,6 +29,12 @@ function renderAt(path: string) {
 }
 
 beforeEach(() => {
+  vi.clearAllMocks();
+  vi.mocked(apiClient.GET).mockResolvedValue({
+    data: [],
+    error: undefined,
+    response: new Response(),
+  } as never);
   useChatUiStore.setState({
     selectedGuildId: null,
     selectedChannelId: null,
