@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
-import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
+import AuthLayout from "./routes/AuthLayout";
 import ChatLayout from "./routes/ChatLayout";
 import LoginPage from "./routes/LoginPage";
 import MePage from "./routes/MePage";
@@ -14,13 +15,8 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <main>
-          <header>
-            <h1>
-              <Link to="/">frend</Link>
-            </h1>
-          </header>
-          <Routes>
+        <Routes>
+          <Route element={<AuthLayout />}>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route
@@ -31,17 +27,17 @@ function App() {
                 </ProtectedRoute>
               }
             />
-            <Route
-              path="/app/:guildId?/:channelId?"
-              element={
-                <ProtectedRoute>
-                  <ChatLayout />
-                </ProtectedRoute>
-              }
-            />
-            <Route path="*" element={<Navigate to="/login" replace />} />
-          </Routes>
-        </main>
+          </Route>
+          <Route
+            path="/app/:guildId?/:channelId?"
+            element={
+              <ProtectedRoute>
+                <ChatLayout />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
       </BrowserRouter>
     </QueryClientProvider>
   );
