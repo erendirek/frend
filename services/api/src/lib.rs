@@ -10,6 +10,7 @@ use tower_http::cors::CorsLayer;
 mod error;
 mod extractors;
 mod jwt;
+pub mod openapi;
 mod password;
 mod refresh_token;
 mod routes;

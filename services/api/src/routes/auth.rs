@@ -33,6 +33,17 @@ async fn issue_token_pair(state: &AppState, user_id: Uuid) -> Result<AuthTokens,
     })
 }
 
+#[utoipa::path(
+    post,
+    path = "/auth/register",
+    request_body = RegisterRequest,
+    responses(
+        (status = 201, description = "User created", body = AuthTokens),
+        (status = 400, description = "Invalid username, email, or password"),
+        (status = 409, description = "A user with that username or email already exists"),
+    ),
+    tag = "auth"
+)]
 pub async fn register(
     State(state): State<AppState>,
     Json(payload): Json<RegisterRequest>,
@@ -50,6 +61,16 @@ pub async fn register(
     Ok((StatusCode::CREATED, Json(tokens)))
 }
 
+#[utoipa::path(
+    post,
+    path = "/auth/login",
+    request_body = LoginRequest,
+    responses(
+        (status = 200, description = "Login succeeded", body = AuthTokens),
+        (status = 401, description = "Invalid credentials"),
+    ),
+    tag = "auth"
+)]
 pub async fn login(
     State(state): State<AppState>,
     Json(payload): Json<LoginRequest>,
@@ -68,6 +89,16 @@ pub async fn login(
     Ok(Json(tokens))
 }
 
+#[utoipa::path(
+    post,
+    path = "/auth/refresh",
+    request_body = RefreshRequest,
+    responses(
+        (status = 200, description = "Rotated token pair", body = AuthTokens),
+        (status = 401, description = "Unknown, expired, or revoked refresh token"),
+    ),
+    tag = "auth"
+)]
 pub async fn refresh(
     State(state): State<AppState>,
     Json(payload): Json<RefreshRequest>,
@@ -115,6 +146,15 @@ pub async fn refresh(
     }))
 }
 
+#[utoipa::path(
+    post,
+    path = "/auth/logout",
+    request_body = LogoutRequest,
+    responses(
+        (status = 204, description = "Refresh token revoked (idempotent)"),
+    ),
+    tag = "auth"
+)]
 pub async fn logout(
     State(state): State<AppState>,
     Json(payload): Json<LogoutRequest>,
@@ -126,6 +166,16 @@ pub async fn logout(
     Ok(StatusCode::NO_CONTENT)
 }
 
+#[utoipa::path(
+    get,
+    path = "/me",
+    responses(
+        (status = 200, description = "Current user profile", body = UserProfile),
+        (status = 401, description = "Missing or invalid access token"),
+    ),
+    security(("bearer_auth" = [])),
+    tag = "auth"
+)]
 pub async fn me(
     State(state): State<AppState>,
     auth_user: AuthUser,
