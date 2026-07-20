@@ -53,6 +53,17 @@ jobs:
           else
             echo "Workspace crates: $count"
           fi
+      # sqlx's compile-time `query!`/`query_as!` macros connect to DATABASE_URL and
+      # introspect the live schema during `cargo build`/`clippy`/`test` — the schema
+      # must exist before those steps run, not just before the tests execute.
+      - name: install sqlx-cli
+        if: steps.detect.outputs.count != '0'
+        uses: taiki-e/install-action@v2
+        with:
+          tool: sqlx-cli
+      - name: migrate
+        if: steps.detect.outputs.count != '0'
+        run: sqlx migrate run --source crates/db/migrations
       - name: fmt
         if: steps.detect.outputs.count != '0'
         run: cargo fmt --all --check
