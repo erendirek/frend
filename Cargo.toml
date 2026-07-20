@@ -1,0 +1,42 @@
+# frend — Cargo workspace root.
+#
+# Member crates are uncommented as we reach the relevant phase. Since a missing/empty member
+# breaks the workspace, we don't add members before the crates actually exist.
+#
+# Planned members:
+#   - crates/domain   (frend-domain)  — Phase 0/1
+#   - crates/db       (frend-db)      — Phase 0/1
+#   - services/api    (frend-api)     — Phase 0
+#   - services/media  (frend-media)   — Phase 6
+
+[workspace]
+resolver = "2"
+members = [
+    # "crates/domain",
+    # "crates/db",
+    # "services/api",
+    # "services/media",
+]
+
+# Common metadata and dependency versions shared by all crates.
+# Crates inherit these via `foo = { workspace = true }`.
+[workspace.package]
+edition = "2021"
+license = "MIT"
+authors = ["frend contributors"]
+repository = ""
+
+[workspace.dependencies]
+# Common versions to be filled in during Phase 0. Example skeleton:
+# tokio      = { version = "1", features = ["full"] }
+# axum       = { version = "0.7" }
+# sqlx       = { version = "0.8", features = ["runtime-tokio", "postgres", "uuid", "chrono", "macros", "migrate"] }
+# serde      = { version = "1", features = ["derive"] }
+# serde_json = "1"
+# utoipa     = { version = "5" }
+# thiserror  = "2"
+# tracing    = "0.1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"

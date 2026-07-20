@@ -1,0 +1,16 @@
+{
+  "name": "@frend/root",
+  "version": "0.0.0",
+  "private": true,
+  "description": "frend — a Discord-like application (monorepo root)",
+  "packageManager": "pnpm@9.0.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "web:dev": "pnpm --filter @frend/web dev",
+    "test": "pnpm -r test",
+    "lint": "pnpm -r lint",
+    "build": "pnpm -r build"
+  }
+}

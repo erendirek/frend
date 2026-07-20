@@ -1,0 +1,31 @@
+# frend — local development dependencies.
+# Start: `just up`  (or `docker compose up -d`)
+
+name: frend
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: frend-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: frend
+      POSTGRES_PASSWORD: frend
+      POSTGRES_DB: frend
+    ports:
+      - "5432:5432"
+    volumes:
+      - frend-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U frend -d frend"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # --- Future additions (commented) ---
+  # redis:            # presence / cache / pub-sub (Phase 5+)
+  #   image: redis:7-alpine
+  #   ports: ["6379:6379"]
+
+volumes:
+  frend-pgdata:

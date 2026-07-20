@@ -1,0 +1,109 @@
+# frend — Roadmap
+
+Vision: a Discord-like real-time chat application. It starts with a text core and grows
+toward voice/video and desktop. Every phase ships with **tests** and via **PR + green CI**.
+
+**MVP = Phases 0–4.** Phases proceed in order; each phase ends with a working, tested slice.
+
+---
+
+## Phase 0 — Foundation / Scaffold
+
+**Goal:** An empty but working, CI-green skeleton. Establishes the TDD and architectural base.
+
+- Cargo workspace members: `crates/domain`, `crates/db`, `services/api` (minimal).
+- pnpm workspace: `clients/web` (Vite + React + TS skeleton).
+- `services/api`: axum server + `GET /health` endpoint.
+- Docker Compose Postgres + `.env` wiring.
+- sqlx setup + empty migration mechanism.
+- CI: fmt, clippy, `cargo test`, web lint/test/build.
+
+**Tests:** `/health` integration test; a smoke unit test in web.
+**Done when:** `just up && just dev` works; `just check` is green; CI is green.
+
+---
+
+## Phase 1 — Auth (JWT access + refresh)
+
+**Goal:** Register / login; authenticated endpoints.
+
+- `users` table + migration; password hashing (argon2).
+- `POST /auth/register`, `POST /auth/login`.
+- JWT **access** (short-lived) + **refresh** (stored in DB, revocable).
+- `POST /auth/refresh` (rotation), `POST /auth/logout` (revoke).
+- Auth middleware/extractor; protected sample endpoint (`GET /me`).
+- OpenAPI schema (utoipa) → `contracts/openapi.json` → `@frend/api-client` codegen.
+
+**Tests:** register/login/refresh/logout integration; token validation unit tests.
+**Done when:** register + login + session refresh works end-to-end from the web.
+
+---
+
+## Phase 2 — Guilds & Channels
+
+**Goal:** Server (guild) and channel structure, membership.
+
+- `guilds`, `channels`, `guild_members` tables.
+- Guild CRUD; channel CRUD (under a guild).
+- Membership: join / leave a guild; simple role (owner/member).
+- Authorization checks (non-members can't access).
+
+**Tests:** CRUD + authorization integration tests; domain rules unit tests.
+**Done when:** a user creates a guild, opens channels, adds members.
+
+---
+
+## Phase 3 — Real-time Text
+
+**Goal:** Live messaging over the WebSocket gateway.
+
+- `messages` table; send via `POST` + persistence.
+- `GET /channels/:id/messages` (paginated history).
+- WS gateway (`/gateway`): auth handshake, channel subscriptions, message fan-out.
+- Simple presence (who's online in a channel) — in-memory.
+- JSON message protocol (event types: `MESSAGE_CREATE`, `READY`, etc.).
+
+**Tests:** WS connect/auth/fan-out integration; message persistence unit tests.
+**Done when:** two clients exchange messages in real time in the same channel.
+
+---
+
+## Phase 4 — Web Client Polish  ← MVP completes here
+
+**Goal:** Wire Phases 1–3 into a usable React UI.
+
+- Auth screens (login/register), session management (token refresh).
+- Guild/channel sidebar; message list (virtualized) + composer.
+- WS connection management (reconnect, optimistic send).
+- Basic theme/design.
+
+**Tests:** Vitest component tests; Playwright e2e (login → send message → see it).
+**Done when:** end-to-end usable chat — **MVP done.**
+
+---
+
+## Phase 5 — DMs & Presence
+
+- One-to-one (DM) channels; user search.
+- Persistent/distributed presence (Redis if needed: online/offline/typing).
+
+## Phase 6 — Media Service (Rust SFU) — Voice
+
+- `services/media` (crate `frend-media`): str0m/webrtc-rs based SFU.
+- Voice channels: join/leave, audio routing.
+- Signaling integrated with the API's gateway.
+
+## Phase 7 — Video & Screen Share
+
+- Video tracks to the media service; screen sharing.
+- Bandwidth/quality adaptation.
+
+## Phase 8 — Tauri Desktop Client
+
+- `clients/desktop`: a Tauri app wrapping the web client.
+- Native notifications, auto-launch, system tray.
+
+## Later (backlog)
+
+Notifications, full role/permission system, moderation tools, file/media attachments,
+message search, emoji/reactions, threads.
