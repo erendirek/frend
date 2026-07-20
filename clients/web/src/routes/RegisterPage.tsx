@@ -34,37 +34,64 @@ export default function RegisterPage() {
         event.preventDefault();
         mutation.mutate();
       }}
+      className="flex flex-col gap-4 rounded-lg border border-neutral-800 bg-neutral-950 p-6"
     >
-      <h2>Register</h2>
-      <label htmlFor="register-username">Username</label>
-      <input
-        id="register-username"
-        value={username}
-        onChange={(event) => setUsername(event.target.value)}
-        required
-      />
-      <label htmlFor="register-email">Email</label>
-      <input
-        id="register-email"
-        type="email"
-        value={email}
-        onChange={(event) => setEmail(event.target.value)}
-        required
-      />
-      <label htmlFor="register-password">Password</label>
-      <input
-        id="register-password"
-        type="password"
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
-        required
-      />
-      <button type="submit" disabled={mutation.isPending}>
+      <h2 className="text-xl font-semibold text-neutral-100">Register</h2>
+      <div className="flex flex-col gap-1">
+        <label htmlFor="register-username" className="text-sm text-neutral-400">
+          Username
+        </label>
+        <input
+          id="register-username"
+          value={username}
+          onChange={(event) => setUsername(event.target.value)}
+          required
+          className="rounded bg-neutral-800 px-3 py-2 text-sm text-neutral-100 outline-none"
+        />
+      </div>
+      <div className="flex flex-col gap-1">
+        <label htmlFor="register-email" className="text-sm text-neutral-400">
+          Email
+        </label>
+        <input
+          id="register-email"
+          type="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          required
+          className="rounded bg-neutral-800 px-3 py-2 text-sm text-neutral-100 outline-none"
+        />
+      </div>
+      <div className="flex flex-col gap-1">
+        <label htmlFor="register-password" className="text-sm text-neutral-400">
+          Password
+        </label>
+        <input
+          id="register-password"
+          type="password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          required
+          className="rounded bg-neutral-800 px-3 py-2 text-sm text-neutral-100 outline-none"
+        />
+      </div>
+      <button
+        type="submit"
+        disabled={mutation.isPending}
+        className="rounded bg-indigo-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+      >
         Create account
       </button>
-      {mutation.isError && <p role="alert">{mutation.error.message}</p>}
-      <p>
-        Already have an account? <Link to="/login">Log in</Link>
+      {mutation.isError && (
+        <p role="alert" className="text-sm text-red-400">
+          {mutation.error.message}
+        </p>
+      )}
+      <p className="text-sm text-neutral-400">
+        Already have an account?{" "}
+        <Link to="/login" className="text-indigo-400 underline">
+          Log in
+        </Link>
       </p>
     </form>
   );

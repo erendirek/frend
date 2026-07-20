@@ -33,30 +33,52 @@ export default function LoginPage() {
         event.preventDefault();
         mutation.mutate();
       }}
+      className="flex flex-col gap-4 rounded-lg border border-neutral-800 bg-neutral-950 p-6"
     >
-      <h2>Log in</h2>
-      <label htmlFor="login-email">Email</label>
-      <input
-        id="login-email"
-        type="email"
-        value={email}
-        onChange={(event) => setEmail(event.target.value)}
-        required
-      />
-      <label htmlFor="login-password">Password</label>
-      <input
-        id="login-password"
-        type="password"
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
-        required
-      />
-      <button type="submit" disabled={mutation.isPending}>
+      <h2 className="text-xl font-semibold text-neutral-100">Log in</h2>
+      <div className="flex flex-col gap-1">
+        <label htmlFor="login-email" className="text-sm text-neutral-400">
+          Email
+        </label>
+        <input
+          id="login-email"
+          type="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          required
+          className="rounded bg-neutral-800 px-3 py-2 text-sm text-neutral-100 outline-none"
+        />
+      </div>
+      <div className="flex flex-col gap-1">
+        <label htmlFor="login-password" className="text-sm text-neutral-400">
+          Password
+        </label>
+        <input
+          id="login-password"
+          type="password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          required
+          className="rounded bg-neutral-800 px-3 py-2 text-sm text-neutral-100 outline-none"
+        />
+      </div>
+      <button
+        type="submit"
+        disabled={mutation.isPending}
+        className="rounded bg-indigo-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+      >
         Log in
       </button>
-      {mutation.isError && <p role="alert">{mutation.error.message}</p>}
-      <p>
-        Need an account? <Link to="/register">Register</Link>
+      {mutation.isError && (
+        <p role="alert" className="text-sm text-red-400">
+          {mutation.error.message}
+        </p>
+      )}
+      <p className="text-sm text-neutral-400">
+        Need an account?{" "}
+        <Link to="/register" className="text-indigo-400 underline">
+          Register
+        </Link>
       </p>
     </form>
   );
