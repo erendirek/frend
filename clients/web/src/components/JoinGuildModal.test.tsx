@@ -49,6 +49,7 @@ describe("JoinGuildModal", () => {
     const user = userEvent.setup();
 
     render(<JoinGuildModal />);
+    expect(screen.getByRole("dialog", { name: "Join a server" })).toBeInTheDocument();
     await user.type(screen.getByLabelText("Guild ID"), "guild-42");
     await user.click(screen.getByRole("button", { name: "Join" }));
 

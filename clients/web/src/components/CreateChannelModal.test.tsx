@@ -54,6 +54,7 @@ describe("CreateChannelModal", () => {
     const user = userEvent.setup();
 
     render(<CreateChannelModal />);
+    expect(screen.getByRole("dialog", { name: "Create a channel" })).toBeInTheDocument();
     await user.type(screen.getByLabelText("Channel name"), "general");
     await user.click(screen.getByRole("button", { name: "Create" }));
 

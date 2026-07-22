@@ -3,6 +3,9 @@ import type { FormEvent } from "react";
 
 import { useCreateChannel } from "../lib/useCreateChannel";
 import { useChatUiStore } from "../store/chatUiStore";
+import Button from "./Button";
+import Input from "./Input";
+import Modal from "./Modal";
 
 export default function CreateChannelModal() {
   const isOpen = useChatUiStore((state) => state.isCreateChannelModalOpen);
@@ -30,30 +33,24 @@ export default function CreateChannelModal() {
   };
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black/50">
-      <form onSubmit={handleSubmit} className="flex w-80 flex-col gap-3 rounded bg-neutral-900 p-4">
-        <h2 className="text-sm font-semibold text-neutral-100">Create a channel</h2>
+    <Modal open onClose={closeModal} title="Create a channel">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
         <label htmlFor="create-channel-name" className="sr-only">
           Channel name
         </label>
-        <input
+        <Input
           id="create-channel-name"
           value={name}
           onChange={(event) => setName(event.target.value)}
           placeholder="Channel name"
-          className="rounded bg-neutral-800 px-3 py-2 text-sm text-neutral-100 outline-none"
         />
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={closeModal} className="px-3 py-1 text-sm text-neutral-400">
+          <Button variant="secondary" onClick={closeModal}>
             Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={createChannel.isPending || name.trim().length === 0}
-            className="rounded bg-indigo-600 px-3 py-1 text-sm font-medium text-white disabled:opacity-50"
-          >
+          </Button>
+          <Button type="submit" disabled={createChannel.isPending || name.trim().length === 0}>
             Create
-          </button>
+          </Button>
         </div>
         {createChannel.isError && (
           <p role="alert" className="text-xs text-red-400">
@@ -61,6 +58,6 @@ export default function CreateChannelModal() {
           </p>
         )}
       </form>
-    </div>
+    </Modal>
   );
 }

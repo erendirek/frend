@@ -3,6 +3,9 @@ import type { FormEvent } from "react";
 
 import { useJoinGuild } from "../lib/useJoinGuild";
 import { useChatUiStore } from "../store/chatUiStore";
+import Button from "./Button";
+import Input from "./Input";
+import Modal from "./Modal";
 
 export default function JoinGuildModal() {
   const isOpen = useChatUiStore((state) => state.isJoinGuildModalOpen);
@@ -29,30 +32,24 @@ export default function JoinGuildModal() {
   };
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black/50">
-      <form onSubmit={handleSubmit} className="flex w-80 flex-col gap-3 rounded bg-neutral-900 p-4">
-        <h2 className="text-sm font-semibold text-neutral-100">Join a server</h2>
+    <Modal open onClose={closeModal} title="Join a server">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
         <label htmlFor="join-guild-id" className="sr-only">
           Guild ID
         </label>
-        <input
+        <Input
           id="join-guild-id"
           value={guildId}
           onChange={(event) => setGuildId(event.target.value)}
           placeholder="Guild ID"
-          className="rounded bg-neutral-800 px-3 py-2 text-sm text-neutral-100 outline-none"
         />
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={closeModal} className="px-3 py-1 text-sm text-neutral-400">
+          <Button variant="secondary" onClick={closeModal}>
             Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={joinGuild.isPending || guildId.trim().length === 0}
-            className="rounded bg-indigo-600 px-3 py-1 text-sm font-medium text-white disabled:opacity-50"
-          >
+          </Button>
+          <Button type="submit" disabled={joinGuild.isPending || guildId.trim().length === 0}>
             Join
-          </button>
+          </Button>
         </div>
         {joinGuild.isError && (
           <p role="alert" className="text-xs text-red-400">
@@ -60,6 +57,6 @@ export default function JoinGuildModal() {
           </p>
         )}
       </form>
-    </div>
+    </Modal>
   );
 }
