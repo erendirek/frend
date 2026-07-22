@@ -43,6 +43,7 @@ export function useSendMessage(channelId: string) {
         id: optimisticId,
         channel_id: channelId,
         user_id: currentUser?.id ?? "",
+        username: currentUser?.username ?? "",
         content,
         created_at: new Date().toISOString(),
       };

@@ -16,6 +16,7 @@ const existing: Message = {
   id: "msg-1",
   channel_id: "channel-1",
   user_id: "user-1",
+  username: "alice",
   content: "hi",
   created_at: "2026-01-01T00:00:00Z",
 };
@@ -101,6 +102,7 @@ describe("useSendMessage", () => {
       id: "msg-2",
       channel_id: "channel-1",
       user_id: "user-1",
+      username: "alice",
       content: "hello",
       created_at: "t2",
     };
