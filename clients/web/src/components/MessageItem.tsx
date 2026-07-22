@@ -13,10 +13,7 @@ export default function MessageItem({ message }: MessageItemProps) {
   const { data: me } = useMe();
   const isOwn = message.user_id === me?.id;
   const isPending = message.id.startsWith("optimistic-");
-  // The API has no username-lookup endpoint for other members (MessageResponse
-  // only carries user_id), so anyone but the current user is labeled by a
-  // short id fragment — a member directory with usernames is backlog.
-  const author = isOwn ? "You" : `user-${message.user_id.slice(0, 8)}`;
+  const author = isOwn ? "You" : message.username;
 
   return (
     <div className={`px-4 py-1 ${isPending ? "opacity-60" : ""}`}>
