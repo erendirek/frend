@@ -1,9 +1,13 @@
 import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 
+import ChannelSettingsModal from "../components/ChannelSettingsModal";
 import ConnectionStatus from "../components/ConnectionStatus";
 import CreateChannelModal from "../components/CreateChannelModal";
 import CreateGuildModal from "../components/CreateGuildModal";
+import GuildSettingsModal from "../components/GuildSettingsModal";
+import JoinGuildModal from "../components/JoinGuildModal";
+import MemberListPanel from "../components/MemberListPanel";
 import MessageArea from "../components/MessageArea";
 import Sidebar from "../components/Sidebar";
 import { useGatewayConnection } from "../lib/useGatewayConnection";
@@ -38,9 +42,13 @@ export default function ChatLayout() {
       <div className="flex flex-1 overflow-hidden">
         <Sidebar />
         <MessageArea channelId={channelId ?? null} />
+        {guildId && <MemberListPanel guildId={guildId} />}
       </div>
       <CreateGuildModal />
       <CreateChannelModal />
+      <JoinGuildModal />
+      <GuildSettingsModal />
+      <ChannelSettingsModal />
     </div>
   );
 }
