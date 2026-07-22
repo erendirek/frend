@@ -10,6 +10,7 @@ import JoinGuildModal from "../components/JoinGuildModal";
 import MemberListPanel from "../components/MemberListPanel";
 import MessageArea from "../components/MessageArea";
 import Sidebar from "../components/Sidebar";
+import Toaster from "../components/Toaster";
 import { useGatewayConnection } from "../lib/useGatewayConnection";
 import { useChatUiStore } from "../store/chatUiStore";
 
@@ -49,6 +50,7 @@ export default function ChatLayout() {
       <JoinGuildModal />
       <GuildSettingsModal />
       <ChannelSettingsModal />
+      <Toaster />
     </div>
   );
 }
