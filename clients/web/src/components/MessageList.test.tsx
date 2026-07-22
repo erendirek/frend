@@ -15,9 +15,9 @@ vi.mock("../lib/apiClient", () => ({
 }));
 
 const newestPage = [
-  { id: "msg-3", channel_id: "channel-1", user_id: "user-1", content: "third", created_at: "2026-01-01T00:00:02Z" },
-  { id: "msg-2", channel_id: "channel-1", user_id: "user-1", content: "second", created_at: "2026-01-01T00:00:01Z" },
-  { id: "msg-1", channel_id: "channel-1", user_id: "user-1", content: "first", created_at: "2026-01-01T00:00:00Z" },
+  { id: "msg-3", channel_id: "channel-1", user_id: "user-1", username: "alice", content: "third", created_at: "2026-01-01T00:00:02Z" },
+  { id: "msg-2", channel_id: "channel-1", user_id: "user-1", username: "alice", content: "second", created_at: "2026-01-01T00:00:01Z" },
+  { id: "msg-1", channel_id: "channel-1", user_id: "user-1", username: "alice", content: "first", created_at: "2026-01-01T00:00:00Z" },
 ];
 function mockUseMessages(overrides: Partial<ReturnType<typeof useMessages>> = {}) {
   vi.mocked(useMessages).mockReturnValue({

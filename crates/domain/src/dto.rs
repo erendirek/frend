@@ -164,6 +164,7 @@ impl From<&Channel> for ChannelResponse {
 #[derive(Debug, Clone, Serialize, ToSchema)]
 pub struct GuildMemberResponse {
     pub user_id: Uuid,
+    pub username: String,
     pub role: String,
     pub joined_at: DateTime<Utc>,
 }
@@ -172,6 +173,7 @@ impl From<&GuildMember> for GuildMemberResponse {
     fn from(member: &GuildMember) -> Self {
         Self {
             user_id: member.user_id,
+            username: member.username.clone(),
             role: member.role.clone(),
             joined_at: member.joined_at,
         }
@@ -198,6 +200,7 @@ pub struct MessageResponse {
     pub id: Uuid,
     pub channel_id: Uuid,
     pub user_id: Uuid,
+    pub username: String,
     pub content: String,
     pub created_at: DateTime<Utc>,
 }
@@ -208,6 +211,7 @@ impl From<&Message> for MessageResponse {
             id: message.id,
             channel_id: message.channel_id,
             user_id: message.user_id,
+            username: message.username.clone(),
             content: message.content.clone(),
             created_at: message.created_at,
         }

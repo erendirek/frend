@@ -29,7 +29,12 @@ impl GuildMemberRepository for PgGuildMemberRepository {
             r#"
             insert into guild_members (guild_id, user_id, role)
             values ($1, $2, $3)
-            returning guild_id, user_id, role, joined_at
+            returning
+                guild_id,
+                user_id,
+                (select username from users where id = user_id) as "username!",
+                role,
+                joined_at
             "#,
             guild_id,
             user_id,
@@ -44,9 +49,10 @@ impl GuildMemberRepository for PgGuildMemberRepository {
         sqlx::query_as!(
             GuildMember,
             r#"
-            select guild_id, user_id, role, joined_at
-            from guild_members
-            where guild_id = $1 and user_id = $2
+            select gm.guild_id, gm.user_id, u.username, gm.role, gm.joined_at
+            from guild_members gm
+            join users u on u.id = gm.user_id
+            where gm.guild_id = $1 and gm.user_id = $2
             "#,
             guild_id,
             user_id,
@@ -60,10 +66,11 @@ impl GuildMemberRepository for PgGuildMemberRepository {
         sqlx::query_as!(
             GuildMember,
             r#"
-            select guild_id, user_id, role, joined_at
-            from guild_members
-            where guild_id = $1
-            order by joined_at
+            select gm.guild_id, gm.user_id, u.username, gm.role, gm.joined_at
+            from guild_members gm
+            join users u on u.id = gm.user_id
+            where gm.guild_id = $1
+            order by gm.joined_at
             "#,
             guild_id,
         )

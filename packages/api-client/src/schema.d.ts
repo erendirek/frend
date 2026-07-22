@@ -246,6 +246,7 @@ export interface components {
             role: string;
             /** Format: uuid */
             user_id: string;
+            username: string;
         };
         GuildResponse: {
             /** Format: date-time */
@@ -275,6 +276,7 @@ export interface components {
             id: string;
             /** Format: uuid */
             user_id: string;
+            username: string;
         };
         RefreshRequest: {
             refresh_token: string;
