@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { toast } from "../lib/toast";
 import { useDeleteGuild } from "../lib/useDeleteGuild";
 import { useGuilds } from "../lib/useGuilds";
 import { useLeaveGuild } from "../lib/useLeaveGuild";
@@ -15,6 +16,7 @@ vi.mock("../lib/useGuilds", () => ({ useGuilds: vi.fn() }));
 vi.mock("../lib/useUpdateGuild", () => ({ useUpdateGuild: vi.fn() }));
 vi.mock("../lib/useDeleteGuild", () => ({ useDeleteGuild: vi.fn() }));
 vi.mock("../lib/useLeaveGuild", () => ({ useLeaveGuild: vi.fn() }));
+vi.mock("../lib/toast", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const mockNavigate = vi.fn();
 vi.mock("react-router-dom", async () => {
@@ -123,5 +125,26 @@ describe("GuildSettingsModal", () => {
 
     expect(mutate).toHaveBeenCalled();
     expect(mockNavigate).toHaveBeenCalledWith("/app");
+  });
+
+  it("shows the guild id to a non-owner member too", () => {
+    vi.mocked(useMe).mockReturnValue({ data: { id: "user-2" } } as never);
+
+    render(<GuildSettingsModal />);
+
+    expect(screen.getByText("guild-1")).toBeInTheDocument();
+  });
+
+  it("copies the guild id and shows a success toast when the copy button is clicked", async () => {
+    vi.mocked(useMe).mockReturnValue({ data: { id: "user-1" } } as never);
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+
+    render(<GuildSettingsModal />);
+    await user.click(screen.getByRole("button", { name: "Copy guild ID" }));
+
+    expect(writeText).toHaveBeenCalledWith("guild-1");
+    expect(toast.success).toHaveBeenCalledWith("Guild ID copied");
   });
 });

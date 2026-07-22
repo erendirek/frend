@@ -1,7 +1,9 @@
+import { Copy } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 
+import { toast } from "../lib/toast";
 import { useDeleteGuild } from "../lib/useDeleteGuild";
 import { useGuilds } from "../lib/useGuilds";
 import { useLeaveGuild } from "../lib/useLeaveGuild";
@@ -9,6 +11,7 @@ import { useMe } from "../lib/useMe";
 import { useUpdateGuild } from "../lib/useUpdateGuild";
 import { useChatUiStore } from "../store/chatUiStore";
 import Button from "./Button";
+import IconButton from "./IconButton";
 import Input from "./Input";
 import Modal from "./Modal";
 
@@ -64,8 +67,23 @@ export default function GuildSettingsModal() {
     leaveGuild.mutate(undefined, { onSuccess: leaveOrDelete });
   };
 
+  const handleCopyId = () => {
+    void navigator.clipboard.writeText(guild.id);
+    toast.success("Guild ID copied");
+  };
+
   return (
     <Modal open onClose={closeModal} title="Guild settings">
+      <div className="flex flex-col gap-1">
+        <p className="text-xs text-neutral-400">Guild ID — share this to invite others</p>
+        <div className="flex items-center gap-2 rounded bg-neutral-800 px-3 py-2">
+          <span className="flex-1 truncate font-mono text-xs text-neutral-300">{guild.id}</span>
+          <IconButton aria-label="Copy guild ID" onClick={handleCopyId}>
+            <Copy aria-hidden size={14} />
+          </IconButton>
+        </div>
+      </div>
+
       {isOwner ? (
         <>
           <form onSubmit={handleRename} className="flex flex-col gap-2">
