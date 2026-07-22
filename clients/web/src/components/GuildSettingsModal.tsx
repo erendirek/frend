@@ -79,9 +79,13 @@ export default function GuildSettingsModal() {
     });
   };
 
-  const handleCopyId = () => {
-    void navigator.clipboard.writeText(guild.id);
-    toast.success("Guild ID copied");
+  const handleCopyId = async () => {
+    try {
+      await navigator.clipboard.writeText(guild.id);
+      toast.success("Guild ID copied");
+    } catch {
+      toast.error("Failed to copy guild ID");
+    }
   };
 
   return (

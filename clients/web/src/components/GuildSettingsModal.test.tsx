@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -148,6 +148,19 @@ describe("GuildSettingsModal", () => {
     await user.click(screen.getByRole("button", { name: "Copy guild ID" }));
 
     expect(writeText).toHaveBeenCalledWith("guild-1");
-    expect(toast.success).toHaveBeenCalledWith("Guild ID copied");
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Guild ID copied"));
+  });
+
+  it("shows an error toast when the clipboard write fails", async () => {
+    vi.mocked(useMe).mockReturnValue({ data: { id: "user-1" } } as never);
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockRejectedValue(new Error("permission denied"));
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+
+    render(<GuildSettingsModal />);
+    await user.click(screen.getByRole("button", { name: "Copy guild ID" }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Failed to copy guild ID"));
+    expect(toast.success).not.toHaveBeenCalled();
   });
 });
