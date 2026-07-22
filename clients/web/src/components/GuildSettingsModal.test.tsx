@@ -89,7 +89,8 @@ describe("GuildSettingsModal", () => {
     await user.type(input, "Renamed");
     await user.click(screen.getByRole("button", { name: "Rename" }));
 
-    expect(mutate).toHaveBeenCalledWith("Renamed");
+    expect(mutate).toHaveBeenCalledWith("Renamed", expect.anything());
+    expect(toast.success).toHaveBeenCalledWith("Guild renamed");
   });
 
   it("deletes the guild after confirming, then navigates away", async () => {
@@ -102,6 +103,7 @@ describe("GuildSettingsModal", () => {
     await user.click(screen.getByRole("button", { name: "Delete guild" }));
 
     expect(mutate).toHaveBeenCalled();
+    expect(toast.success).toHaveBeenCalledWith("Guild deleted");
     expect(mockNavigate).toHaveBeenCalledWith("/app");
   });
 
@@ -124,6 +126,7 @@ describe("GuildSettingsModal", () => {
     await user.click(screen.getByRole("button", { name: "Leave guild" }));
 
     expect(mutate).toHaveBeenCalled();
+    expect(toast.success).toHaveBeenCalledWith("Left guild");
     expect(mockNavigate).toHaveBeenCalledWith("/app");
   });
 

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 
+import { toast } from "../lib/toast";
 import { useJoinGuild } from "../lib/useJoinGuild";
 import { useChatUiStore } from "../store/chatUiStore";
 import Button from "./Button";
@@ -25,6 +26,7 @@ export default function JoinGuildModal() {
     }
     joinGuild.mutate(trimmed, {
       onSuccess: () => {
+        toast.success("Joined guild");
         setGuildId("");
         closeModal();
       },

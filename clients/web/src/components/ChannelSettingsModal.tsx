@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 
+import { toast } from "../lib/toast";
 import { useChannels } from "../lib/useChannels";
 import { useDeleteChannel } from "../lib/useDeleteChannel";
 import { useGuilds } from "../lib/useGuilds";
@@ -47,12 +48,15 @@ export default function ChannelSettingsModal() {
     if (!trimmed || trimmed === channel.name) {
       return;
     }
-    updateChannel.mutate(trimmed);
+    updateChannel.mutate(trimmed, {
+      onSuccess: () => toast.success("Channel renamed"),
+    });
   };
 
   const handleDelete = () => {
     deleteChannel.mutate(undefined, {
       onSuccess: () => {
+        toast.success("Channel deleted");
         closeModal();
         selectChannel(null);
       },

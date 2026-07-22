@@ -44,7 +44,7 @@ export default function GuildSettingsModal() {
 
   const isOwner = guild.owner_id === me?.id;
 
-  const leaveOrDelete = () => {
+  const afterLeaveOrDelete = () => {
     closeModal();
     selectGuild(null);
     navigate("/app");
@@ -56,15 +56,27 @@ export default function GuildSettingsModal() {
     if (!trimmed || trimmed === guild.name) {
       return;
     }
-    updateGuild.mutate(trimmed);
+    updateGuild.mutate(trimmed, {
+      onSuccess: () => toast.success("Guild renamed"),
+    });
   };
 
   const handleDelete = () => {
-    deleteGuild.mutate(undefined, { onSuccess: leaveOrDelete });
+    deleteGuild.mutate(undefined, {
+      onSuccess: () => {
+        toast.success("Guild deleted");
+        afterLeaveOrDelete();
+      },
+    });
   };
 
   const handleLeave = () => {
-    leaveGuild.mutate(undefined, { onSuccess: leaveOrDelete });
+    leaveGuild.mutate(undefined, {
+      onSuccess: () => {
+        toast.success("Left guild");
+        afterLeaveOrDelete();
+      },
+    });
   };
 
   const handleCopyId = () => {

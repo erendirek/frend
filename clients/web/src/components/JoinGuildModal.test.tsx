@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { toast } from "../lib/toast";
 import { useJoinGuild } from "../lib/useJoinGuild";
 import { useChatUiStore } from "../store/chatUiStore";
 import JoinGuildModal from "./JoinGuildModal";
@@ -9,9 +10,10 @@ import JoinGuildModal from "./JoinGuildModal";
 vi.mock("../lib/useJoinGuild", () => ({
   useJoinGuild: vi.fn(),
 }));
+vi.mock("../lib/toast", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 function mockJoinGuild(overrides: Partial<ReturnType<typeof useJoinGuild>> = {}) {
-  const mutate = vi.fn();
+  const mutate = vi.fn((_arg?: unknown, opts?: { onSuccess?: () => void }) => opts?.onSuccess?.());
   vi.mocked(useJoinGuild).mockReturnValue({
     mutate,
     isPending: false,
@@ -54,6 +56,7 @@ describe("JoinGuildModal", () => {
     await user.click(screen.getByRole("button", { name: "Join" }));
 
     expect(mutate).toHaveBeenCalledWith("guild-42", expect.anything());
+    expect(toast.success).toHaveBeenCalledWith("Joined guild");
   });
 
   it("closes the modal when Cancel is clicked", async () => {
