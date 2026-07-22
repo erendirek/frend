@@ -1,6 +1,8 @@
+import { Settings } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { useChatUiStore } from "../store/chatUiStore";
+import IconButton from "./IconButton";
 
 interface GuildListItemProps {
   id: string;
@@ -23,14 +25,9 @@ export default function GuildListItem({ id, name, isSelected }: GuildListItemPro
         {name}
       </Link>
       {isSelected && (
-        <button
-          type="button"
-          onClick={() => openModal("guildSettings")}
-          aria-label="Guild settings"
-          className="rounded px-1 text-neutral-400 hover:bg-neutral-800 hover:text-neutral-100"
-        >
-          ⚙
-        </button>
+        <IconButton onClick={() => openModal("guildSettings")} aria-label="Guild settings">
+          <Settings aria-hidden size={16} />
+        </IconButton>
       )}
     </li>
   );

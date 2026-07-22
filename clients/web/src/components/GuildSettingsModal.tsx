@@ -8,6 +8,9 @@ import { useLeaveGuild } from "../lib/useLeaveGuild";
 import { useMe } from "../lib/useMe";
 import { useUpdateGuild } from "../lib/useUpdateGuild";
 import { useChatUiStore } from "../store/chatUiStore";
+import Button from "./Button";
+import Input from "./Input";
+import Modal from "./Modal";
 
 export default function GuildSettingsModal() {
   const isOpen = useChatUiStore((state) => state.isGuildSettingsModalOpen);
@@ -62,100 +65,90 @@ export default function GuildSettingsModal() {
   };
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black/50">
-      <div className="flex w-80 flex-col gap-3 rounded bg-neutral-900 p-4">
-        <h2 className="text-sm font-semibold text-neutral-100">Guild settings</h2>
-
-        {isOwner ? (
-          <>
-            <form onSubmit={handleRename} className="flex flex-col gap-2">
-              <label htmlFor="guild-settings-name" className="sr-only">
-                Guild name
-              </label>
-              <input
-                id="guild-settings-name"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                className="rounded bg-neutral-800 px-3 py-2 text-sm text-neutral-100 outline-none"
-              />
-              <button
-                type="submit"
-                disabled={updateGuild.isPending || name.trim().length === 0}
-                className="self-end rounded bg-indigo-600 px-3 py-1 text-sm font-medium text-white disabled:opacity-50"
-              >
-                Rename
-              </button>
-              {updateGuild.isError && (
-                <p role="alert" className="text-xs text-red-400">
-                  Failed to rename guild.
-                </p>
-              )}
-            </form>
-
-            <div className="flex flex-col gap-2 border-t border-neutral-800 pt-3">
-              {confirmingDelete ? (
-                <>
-                  <p className="text-xs text-red-400">
-                    Delete &quot;{guild.name}&quot;? This cannot be undone.
-                  </p>
-                  <div className="flex justify-end gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setConfirmingDelete(false)}
-                      className="px-3 py-1 text-sm text-neutral-400"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleDelete}
-                      disabled={deleteGuild.isPending}
-                      className="rounded bg-red-600 px-3 py-1 text-sm font-medium text-white disabled:opacity-50"
-                    >
-                      Delete guild
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setConfirmingDelete(true)}
-                  className="self-start text-sm text-red-400 hover:underline"
-                >
-                  Delete guild
-                </button>
-              )}
-              {deleteGuild.isError && (
-                <p role="alert" className="text-xs text-red-400">
-                  Failed to delete guild.
-                </p>
-              )}
-            </div>
-          </>
-        ) : (
-          <div className="flex flex-col gap-2">
-            <button
-              type="button"
-              onClick={handleLeave}
-              disabled={leaveGuild.isPending}
-              className="self-start text-sm text-red-400 hover:underline"
+    <Modal open onClose={closeModal} title="Guild settings">
+      {isOwner ? (
+        <>
+          <form onSubmit={handleRename} className="flex flex-col gap-2">
+            <label htmlFor="guild-settings-name" className="sr-only">
+              Guild name
+            </label>
+            <Input
+              id="guild-settings-name"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
+            <Button
+              type="submit"
+              disabled={updateGuild.isPending || name.trim().length === 0}
+              className="self-end"
             >
-              Leave guild
-            </button>
-            {leaveGuild.isError && (
+              Rename
+            </Button>
+            {updateGuild.isError && (
               <p role="alert" className="text-xs text-red-400">
-                Failed to leave guild.
+                Failed to rename guild.
+              </p>
+            )}
+          </form>
+
+          <div className="flex flex-col gap-2 border-t border-neutral-800 pt-3">
+            {confirmingDelete ? (
+              <>
+                <p className="text-xs text-red-400">
+                  Delete &quot;{guild.name}&quot;? This cannot be undone.
+                </p>
+                <div className="flex justify-end gap-2">
+                  <Button variant="secondary" onClick={() => setConfirmingDelete(false)}>
+                    Cancel
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    onClick={handleDelete}
+                    disabled={deleteGuild.isPending}
+                  >
+                    Delete guild
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <Button
+                variant="destructive-link"
+                onClick={() => setConfirmingDelete(true)}
+                className="self-start"
+              >
+                Delete guild
+              </Button>
+            )}
+            {deleteGuild.isError && (
+              <p role="alert" className="text-xs text-red-400">
+                Failed to delete guild.
               </p>
             )}
           </div>
-        )}
-
-        <div className="flex justify-end">
-          <button type="button" onClick={closeModal} className="px-3 py-1 text-sm text-neutral-400">
-            Close
-          </button>
+        </>
+      ) : (
+        <div className="flex flex-col gap-2">
+          <Button
+            variant="destructive-link"
+            onClick={handleLeave}
+            disabled={leaveGuild.isPending}
+            className="self-start"
+          >
+            Leave guild
+          </Button>
+          {leaveGuild.isError && (
+            <p role="alert" className="text-xs text-red-400">
+              Failed to leave guild.
+            </p>
+          )}
         </div>
+      )}
+
+      <div className="flex justify-end">
+        <Button variant="secondary" onClick={closeModal}>
+          Close
+        </Button>
       </div>
-    </div>
+    </Modal>
   );
 }

@@ -1,6 +1,9 @@
+import { ArrowRight, Plus } from "lucide-react";
+
 import { useGuilds } from "../lib/useGuilds";
 import { useChatUiStore } from "../store/chatUiStore";
 import GuildListItem from "./GuildListItem";
+import IconButton from "./IconButton";
 
 export default function GuildList() {
   const { data: guilds, isPending, isError } = useGuilds();
@@ -12,22 +15,12 @@ export default function GuildList() {
       <div className="flex items-center justify-between px-2 py-1">
         <h2 className="text-xs font-semibold tracking-wide text-neutral-400 uppercase">Guilds</h2>
         <div className="flex gap-1">
-          <button
-            type="button"
-            onClick={() => openModal("joinGuild")}
-            aria-label="Join a server"
-            className="rounded px-1 text-neutral-400 hover:bg-neutral-800 hover:text-neutral-100"
-          >
-            →
-          </button>
-          <button
-            type="button"
-            onClick={() => openModal("createGuild")}
-            aria-label="Create guild"
-            className="rounded px-1 text-neutral-400 hover:bg-neutral-800 hover:text-neutral-100"
-          >
-            +
-          </button>
+          <IconButton onClick={() => openModal("joinGuild")} aria-label="Join a server">
+            <ArrowRight aria-hidden size={16} />
+          </IconButton>
+          <IconButton onClick={() => openModal("createGuild")} aria-label="Create guild">
+            <Plus aria-hidden size={16} />
+          </IconButton>
         </div>
       </div>
       {isPending && <p className="px-2 text-sm text-neutral-500">Loading…</p>}

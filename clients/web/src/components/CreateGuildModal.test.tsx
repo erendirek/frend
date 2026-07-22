@@ -46,6 +46,7 @@ describe("CreateGuildModal", () => {
     const user = userEvent.setup();
 
     render(<CreateGuildModal />);
+    expect(screen.getByRole("dialog", { name: "Create a guild" })).toBeInTheDocument();
     await user.type(screen.getByLabelText("Guild name"), "My Guild");
     await user.click(screen.getByRole("button", { name: "Create" }));
 

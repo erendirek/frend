@@ -72,6 +72,7 @@ describe("ChannelSettingsModal", () => {
 
     render(<ChannelSettingsModal />);
 
+    expect(screen.getByRole("dialog", { name: "Channel settings" })).toBeInTheDocument();
     expect(screen.getByDisplayValue("general")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Rename" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Delete channel" })).toBeInTheDocument();

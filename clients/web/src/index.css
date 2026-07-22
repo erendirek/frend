@@ -1,1 +1,19 @@
 @import "tailwindcss";
+
+@theme {
+  --color-surface-app: oklch(20.5% 0 none);
+  --color-surface-sunken: oklch(14.5% 0 none);
+  --color-surface-raised: oklch(26.9% 0 none);
+  --color-border-subtle: oklch(26.9% 0 none);
+
+  --color-text-primary: oklch(97% 0 none);
+  --color-text-muted: oklch(70.8% 0 none);
+  --color-text-faint: oklch(55.6% 0 none);
+  --color-text-selected: oklch(87% 0 none);
+
+  --color-accent: oklch(51.1% 0.262 276.966);
+  --color-danger: oklch(57.7% 0.245 27.325);
+  --color-danger-text: oklch(70.4% 0.191 22.216);
+
+  --color-overlay: oklch(0% 0 none / 0.5);
+}

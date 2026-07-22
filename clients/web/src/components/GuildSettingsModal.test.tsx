@@ -69,6 +69,7 @@ describe("GuildSettingsModal", () => {
 
     render(<GuildSettingsModal />);
 
+    expect(screen.getByRole("dialog", { name: "Guild settings" })).toBeInTheDocument();
     expect(screen.getByDisplayValue("My Guild")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Rename" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Delete guild" })).toBeInTheDocument();
