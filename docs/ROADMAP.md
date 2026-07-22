@@ -99,6 +99,34 @@ message feed, and owners can rename/delete guilds and channels from the UI.
 
 ---
 
+## Phase 4.6 — Frontend Design (ongoing)
+
+**Goal:** Take the web client from "functional MVP" to a polished, cohesive product.
+Unlike the other phases, this one is incremental — tackled one increment at a time and
+revisited whenever new backend work also needs frontend surface. No single "done when."
+
+Audit (2026-07-22) of what's missing, to work through over time:
+
+- **Design system foundation:** icon set, color palette/tokens, shared UI primitives
+  (`Button`, `Input`, `Modal`/`Dialog`) — today every modal duplicates the same Tailwind
+  classes and icons are raw unicode characters (`→ + ⚙`).
+- **Identity:** guild icons, user avatars (initials-based — no image upload yet),
+  app favicon/branding.
+- **Chat UX polish:** message grouping by author/day, relative timestamps,
+  presence/typing indicators (data already flows over the gateway and is cached, but
+  nothing renders it), unread indicators, toast notifications for background errors.
+- **Accessibility:** focus traps, ESC/click-outside to close modals, proper
+  `role="dialog"`/`aria-modal` (informs the Radix UI adoption below).
+- **Responsive layout** for narrow viewports.
+- **Invite UX gap:** no way to view/copy your own guild's ID from inside the app —
+  it's only visible in the URL, which breaks the join-by-ID flow from 4.5.
+
+**Direction decided so far:** first increment is the design-system foundation
+(icons + shared primitives + tokens); modals adopt Radix UI for accessible
+dialog/focus-trap behavior instead of hand-rolled overlays.
+
+---
+
 ## Phase 5 — DMs & Presence
 
 - One-to-one (DM) channels; user search.
