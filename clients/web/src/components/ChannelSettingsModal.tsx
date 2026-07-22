@@ -7,6 +7,9 @@ import { useGuilds } from "../lib/useGuilds";
 import { useMe } from "../lib/useMe";
 import { useUpdateChannel } from "../lib/useUpdateChannel";
 import { useChatUiStore } from "../store/chatUiStore";
+import Button from "./Button";
+import Input from "./Input";
+import Modal from "./Modal";
 
 export default function ChannelSettingsModal() {
   const isOpen = useChatUiStore((state) => state.isChannelSettingsModalOpen);
@@ -57,80 +60,68 @@ export default function ChannelSettingsModal() {
   };
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black/50">
-      <div className="flex w-80 flex-col gap-3 rounded bg-neutral-900 p-4">
-        <h2 className="text-sm font-semibold text-neutral-100">Channel settings</h2>
+    <Modal open onClose={closeModal} title="Channel settings">
+      <form onSubmit={handleRename} className="flex flex-col gap-2">
+        <label htmlFor="channel-settings-name" className="sr-only">
+          Channel name
+        </label>
+        <Input
+          id="channel-settings-name"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+        <Button
+          type="submit"
+          disabled={updateChannel.isPending || name.trim().length === 0}
+          className="self-end"
+        >
+          Rename
+        </Button>
+        {updateChannel.isError && (
+          <p role="alert" className="text-xs text-red-400">
+            Failed to rename channel.
+          </p>
+        )}
+      </form>
 
-        <form onSubmit={handleRename} className="flex flex-col gap-2">
-          <label htmlFor="channel-settings-name" className="sr-only">
-            Channel name
-          </label>
-          <input
-            id="channel-settings-name"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            className="rounded bg-neutral-800 px-3 py-2 text-sm text-neutral-100 outline-none"
-          />
-          <button
-            type="submit"
-            disabled={updateChannel.isPending || name.trim().length === 0}
-            className="self-end rounded bg-indigo-600 px-3 py-1 text-sm font-medium text-white disabled:opacity-50"
+      <div className="flex flex-col gap-2 border-t border-neutral-800 pt-3">
+        {confirmingDelete ? (
+          <>
+            <p className="text-xs text-red-400">Delete #{channel.name}? This cannot be undone.</p>
+            <div className="flex justify-end gap-2">
+              <Button variant="secondary" onClick={() => setConfirmingDelete(false)}>
+                Cancel
+              </Button>
+              <Button
+                variant="destructive"
+                onClick={handleDelete}
+                disabled={deleteChannel.isPending}
+              >
+                Delete channel
+              </Button>
+            </div>
+          </>
+        ) : (
+          <Button
+            variant="destructive-link"
+            onClick={() => setConfirmingDelete(true)}
+            className="self-start"
           >
-            Rename
-          </button>
-          {updateChannel.isError && (
-            <p role="alert" className="text-xs text-red-400">
-              Failed to rename channel.
-            </p>
-          )}
-        </form>
-
-        <div className="flex flex-col gap-2 border-t border-neutral-800 pt-3">
-          {confirmingDelete ? (
-            <>
-              <p className="text-xs text-red-400">
-                Delete #{channel.name}? This cannot be undone.
-              </p>
-              <div className="flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setConfirmingDelete(false)}
-                  className="px-3 py-1 text-sm text-neutral-400"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDelete}
-                  disabled={deleteChannel.isPending}
-                  className="rounded bg-red-600 px-3 py-1 text-sm font-medium text-white disabled:opacity-50"
-                >
-                  Delete channel
-                </button>
-              </div>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setConfirmingDelete(true)}
-              className="self-start text-sm text-red-400 hover:underline"
-            >
-              Delete channel
-            </button>
-          )}
-          {deleteChannel.isError && (
-            <p role="alert" className="text-xs text-red-400">
-              Failed to delete channel.
-            </p>
-          )}
-        </div>
-
-        <div className="flex justify-end">
-          <button type="button" onClick={closeModal} className="px-3 py-1 text-sm text-neutral-400">
-            Close
-          </button>
-        </div>
+            Delete channel
+          </Button>
+        )}
+        {deleteChannel.isError && (
+          <p role="alert" className="text-xs text-red-400">
+            Failed to delete channel.
+          </p>
+        )}
       </div>
-    </div>
+
+      <div className="flex justify-end">
+        <Button variant="secondary" onClick={closeModal}>
+          Close
+        </Button>
+      </div>
+    </Modal>
   );
 }
