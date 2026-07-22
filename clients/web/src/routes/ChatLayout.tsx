@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 
+import Avatar from "../components/Avatar";
 import ChannelSettingsModal from "../components/ChannelSettingsModal";
 import ConnectionStatus from "../components/ConnectionStatus";
 import CreateChannelModal from "../components/CreateChannelModal";
@@ -12,6 +13,7 @@ import MessageArea from "../components/MessageArea";
 import Sidebar from "../components/Sidebar";
 import Toaster from "../components/Toaster";
 import { useGatewayConnection } from "../lib/useGatewayConnection";
+import { useMe } from "../lib/useMe";
 import { useChatUiStore } from "../store/chatUiStore";
 
 // The main authenticated chat shell. The URL is the source of truth for
@@ -23,6 +25,7 @@ export default function ChatLayout() {
   const selectGuild = useChatUiStore((state) => state.selectGuild);
   const selectChannel = useChatUiStore((state) => state.selectChannel);
   const { status } = useGatewayConnection();
+  const { data: me } = useMe();
 
   useEffect(() => {
     selectGuild(guildId ?? null);
@@ -33,10 +36,11 @@ export default function ChatLayout() {
   }, [channelId, selectChannel]);
 
   return (
-    <div className="flex h-screen flex-col bg-neutral-900 text-neutral-100">
-      <header className="flex items-center justify-between border-b border-neutral-800 px-4 py-2 text-sm">
+    <div className="flex h-screen flex-col bg-surface-app text-text-primary">
+      <header className="flex items-center justify-between border-b border-border-subtle px-4 py-2 text-sm">
         <ConnectionStatus status={status} />
-        <Link to="/me" className="underline">
+        <Link to="/me" className="flex items-center gap-2 text-text-muted hover:text-text-primary">
+          {me && <Avatar seed={me.username} size={20} />}
           My profile
         </Link>
       </header>

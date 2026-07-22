@@ -2,6 +2,7 @@ import { Settings } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { useChatUiStore } from "../store/chatUiStore";
+import GuildIcon from "./GuildIcon";
 import IconButton from "./IconButton";
 
 interface GuildListItemProps {
@@ -18,11 +19,14 @@ export default function GuildListItem({ id, name, isSelected }: GuildListItemPro
       <Link
         to={`/app/${id}`}
         aria-current={isSelected ? "true" : undefined}
-        className={`block flex-1 truncate rounded px-2 py-1 text-sm ${
-          isSelected ? "bg-neutral-800 text-neutral-100" : "text-neutral-300 hover:bg-neutral-800"
+        className={`flex min-w-0 flex-1 items-center gap-2 truncate rounded px-2 py-1 text-sm ${
+          isSelected
+            ? "bg-surface-raised text-text-selected"
+            : "text-text-muted hover:bg-surface-raised"
         }`}
       >
-        {name}
+        <GuildIcon seed={name} size={20} className="shrink-0" />
+        <span className="truncate">{name}</span>
       </Link>
       {isSelected && (
         <IconButton onClick={() => openModal("guildSettings")} aria-label="Guild settings">
