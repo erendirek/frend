@@ -1,24 +1,24 @@
 @import "tailwindcss";
 
 @theme {
-  --color-surface-app: oklch(20.5% 0 none);
-  --color-surface-sunken: oklch(14.5% 0 none);
-  --color-surface-raised: oklch(26.9% 0 none);
-  --color-border-subtle: oklch(26.9% 0 none);
+  --color-surface-app: oklch(20.5% 0.006 50);
+  --color-surface-sunken: oklch(14.5% 0.006 50);
+  --color-surface-raised: oklch(27.5% 0.008 50);
+  --color-border-subtle: oklch(27.5% 0.008 50);
 
-  --color-text-primary: oklch(97% 0 none);
-  --color-text-muted: oklch(70.8% 0 none);
-  --color-text-faint: oklch(55.6% 0 none);
-  --color-text-selected: oklch(87% 0 none);
+  --color-text-primary: oklch(97% 0.004 50);
+  --color-text-muted: oklch(72% 0.01 50);
+  --color-text-faint: oklch(56% 0.01 50);
+  --color-text-selected: oklch(88% 0.01 50);
 
-  --color-accent: oklch(51.1% 0.262 276.966);
-  --color-danger: oklch(57.7% 0.245 27.325);
-  --color-danger-text: oklch(70.4% 0.191 22.216);
+  --color-accent: oklch(68% 0.19 40);
+  --color-danger: oklch(58% 0.23 15);
+  --color-danger-text: oklch(72% 0.16 15);
 
-  --color-status-idle: oklch(55.6% 0 none);
-  --color-status-connecting: oklch(79.5% 0.184 86.047);
-  --color-status-online: oklch(72.3% 0.219 149.579);
-  --color-status-offline: oklch(63.7% 0.237 25.331);
+  --color-status-idle: oklch(56% 0.01 50);
+  --color-status-connecting: oklch(78% 0.15 75);
+  --color-status-online: oklch(74% 0.17 135);
+  --color-status-offline: oklch(58% 0.23 15);
 
   --color-overlay: oklch(0% 0 none / 0.5);
 }
