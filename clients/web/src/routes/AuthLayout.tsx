@@ -6,8 +6,8 @@ import { Link, Outlet } from "react-router-dom";
 // double header.
 export default function AuthLayout() {
   return (
-    <div className="flex min-h-screen flex-col bg-neutral-900 text-neutral-100">
-      <header className="border-b border-neutral-800 px-4 py-3">
+    <div className="flex min-h-screen flex-col bg-surface-app text-text-primary">
+      <header className="border-b border-border-subtle px-4 py-3">
         <h1 className="text-lg font-semibold tracking-tight">
           <Link to="/">frend</Link>
         </h1>

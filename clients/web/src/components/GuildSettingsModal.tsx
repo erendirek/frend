@@ -91,9 +91,9 @@ export default function GuildSettingsModal() {
   return (
     <Modal open onClose={closeModal} title="Guild settings">
       <div className="flex flex-col gap-1">
-        <p className="text-xs text-neutral-400">Guild ID — share this to invite others</p>
-        <div className="flex items-center gap-2 rounded bg-neutral-800 px-3 py-2">
-          <span className="flex-1 truncate font-mono text-xs text-neutral-300">{guild.id}</span>
+        <p className="text-xs text-text-muted">Guild ID — share this to invite others</p>
+        <div className="flex items-center gap-2 rounded bg-surface-raised px-3 py-2">
+          <span className="flex-1 truncate font-mono text-xs text-text-muted">{guild.id}</span>
           <IconButton aria-label="Copy guild ID" onClick={handleCopyId}>
             <Copy aria-hidden size={14} />
           </IconButton>
@@ -119,16 +119,16 @@ export default function GuildSettingsModal() {
               Rename
             </Button>
             {updateGuild.isError && (
-              <p role="alert" className="text-xs text-red-400">
+              <p role="alert" className="text-xs text-danger-text">
                 Failed to rename guild.
               </p>
             )}
           </form>
 
-          <div className="flex flex-col gap-2 border-t border-neutral-800 pt-3">
+          <div className="flex flex-col gap-2 border-t border-border-subtle pt-3">
             {confirmingDelete ? (
               <>
-                <p className="text-xs text-red-400">
+                <p className="text-xs text-danger-text">
                   Delete &quot;{guild.name}&quot;? This cannot be undone.
                 </p>
                 <div className="flex justify-end gap-2">
@@ -154,7 +154,7 @@ export default function GuildSettingsModal() {
               </Button>
             )}
             {deleteGuild.isError && (
-              <p role="alert" className="text-xs text-red-400">
+              <p role="alert" className="text-xs text-danger-text">
                 Failed to delete guild.
               </p>
             )}
@@ -171,7 +171,7 @@ export default function GuildSettingsModal() {
             Leave guild
           </Button>
           {leaveGuild.isError && (
-            <p role="alert" className="text-xs text-red-400">
+            <p role="alert" className="text-xs text-danger-text">
               Failed to leave guild.
             </p>
           )}

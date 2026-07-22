@@ -54,7 +54,7 @@ export default function JoinGuildModal() {
           </Button>
         </div>
         {joinGuild.isError && (
-          <p role="alert" className="text-xs text-red-400">
+          <p role="alert" className="text-xs text-danger-text">
             Failed to join guild.
           </p>
         )}

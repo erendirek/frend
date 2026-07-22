@@ -76,10 +76,10 @@ export default function MessageList({ channelId }: MessageListProps) {
   };
 
   if (isPending) {
-    return <p className="p-4 text-sm text-neutral-500">Loading messages…</p>;
+    return <p className="p-4 text-sm text-text-faint">Loading messages…</p>;
   }
   if (isError) {
-    return <p className="p-4 text-sm text-red-400">Failed to load messages.</p>;
+    return <p className="p-4 text-sm text-danger-text">Failed to load messages.</p>;
   }
 
   return (

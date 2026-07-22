@@ -15,5 +15,10 @@
   --color-danger: oklch(57.7% 0.245 27.325);
   --color-danger-text: oklch(70.4% 0.191 22.216);
 
+  --color-status-idle: oklch(55.6% 0 none);
+  --color-status-connecting: oklch(79.5% 0.184 86.047);
+  --color-status-online: oklch(72.3% 0.219 149.579);
+  --color-status-offline: oklch(63.7% 0.237 25.331);
+
   --color-overlay: oklch(0% 0 none / 0.5);
 }

@@ -8,7 +8,7 @@ interface MessageAreaProps {
 export default function MessageArea({ channelId }: MessageAreaProps) {
   if (!channelId) {
     return (
-      <main className="flex flex-1 items-center justify-center text-neutral-500">
+      <main className="flex flex-1 items-center justify-center text-text-faint">
         Select a channel
       </main>
     );

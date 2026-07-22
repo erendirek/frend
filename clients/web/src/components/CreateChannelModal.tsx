@@ -53,7 +53,7 @@ export default function CreateChannelModal() {
           </Button>
         </div>
         {createChannel.isError && (
-          <p role="alert" className="text-xs text-red-400">
+          <p role="alert" className="text-xs text-danger-text">
             Failed to create channel.
           </p>
         )}

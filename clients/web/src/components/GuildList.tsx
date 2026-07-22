@@ -13,7 +13,7 @@ export default function GuildList() {
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-center justify-between px-2 py-1">
-        <h2 className="text-xs font-semibold tracking-wide text-neutral-400 uppercase">Guilds</h2>
+        <h2 className="text-xs font-semibold tracking-wide text-text-muted uppercase">Guilds</h2>
         <div className="flex gap-1">
           <IconButton onClick={() => openModal("joinGuild")} aria-label="Join a server">
             <ArrowRight aria-hidden size={16} />
@@ -23,8 +23,8 @@ export default function GuildList() {
           </IconButton>
         </div>
       </div>
-      {isPending && <p className="px-2 text-sm text-neutral-500">Loading…</p>}
-      {isError && <p className="px-2 text-sm text-red-400">Failed to load guilds.</p>}
+      {isPending && <p className="px-2 text-sm text-text-faint">Loading…</p>}
+      {isError && <p className="px-2 text-sm text-danger-text">Failed to load guilds.</p>}
       <ul>
         {guilds?.map((guild) => (
           <GuildListItem

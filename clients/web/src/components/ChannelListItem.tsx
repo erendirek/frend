@@ -27,7 +27,9 @@ export default function ChannelListItem({
         to={`/app/${guildId}/${id}`}
         aria-current={isSelected ? "true" : undefined}
         className={`block flex-1 truncate rounded px-2 py-1 text-sm ${
-          isSelected ? "bg-neutral-800 text-neutral-100" : "text-neutral-300 hover:bg-neutral-800"
+          isSelected
+            ? "bg-surface-raised text-text-selected"
+            : "text-text-muted hover:bg-surface-raised"
         }`}
       >
         # {name}

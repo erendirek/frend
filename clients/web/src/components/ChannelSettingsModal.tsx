@@ -82,16 +82,16 @@ export default function ChannelSettingsModal() {
           Rename
         </Button>
         {updateChannel.isError && (
-          <p role="alert" className="text-xs text-red-400">
+          <p role="alert" className="text-xs text-danger-text">
             Failed to rename channel.
           </p>
         )}
       </form>
 
-      <div className="flex flex-col gap-2 border-t border-neutral-800 pt-3">
+      <div className="flex flex-col gap-2 border-t border-border-subtle pt-3">
         {confirmingDelete ? (
           <>
-            <p className="text-xs text-red-400">Delete #{channel.name}? This cannot be undone.</p>
+            <p className="text-xs text-danger-text">Delete #{channel.name}? This cannot be undone.</p>
             <div className="flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setConfirmingDelete(false)}>
                 Cancel
@@ -115,7 +115,7 @@ export default function ChannelSettingsModal() {
           </Button>
         )}
         {deleteChannel.isError && (
-          <p role="alert" className="text-xs text-red-400">
+          <p role="alert" className="text-xs text-danger-text">
             Failed to delete channel.
           </p>
         )}
