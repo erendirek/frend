@@ -1,7 +1,8 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
+import { createQueryClient } from "./lib/queryClient";
 import AuthLayout from "./routes/AuthLayout";
 import ChatLayout from "./routes/ChatLayout";
 import LoginPage from "./routes/LoginPage";
@@ -10,7 +11,7 @@ import ProtectedRoute from "./routes/ProtectedRoute";
 import RegisterPage from "./routes/RegisterPage";
 
 function App() {
-  const [queryClient] = useState(() => new QueryClient());
+  const [queryClient] = useState(() => createQueryClient());
 
   return (
     <QueryClientProvider client={queryClient}>
