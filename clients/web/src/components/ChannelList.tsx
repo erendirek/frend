@@ -1,4 +1,6 @@
 import { useChannels } from "../lib/useChannels";
+import { useGuilds } from "../lib/useGuilds";
+import { useMe } from "../lib/useMe";
 import { useChatUiStore } from "../store/chatUiStore";
 import ChannelListItem from "./ChannelListItem";
 
@@ -7,6 +9,10 @@ export default function ChannelList() {
   const selectedChannelId = useChatUiStore((state) => state.selectedChannelId);
   const openModal = useChatUiStore((state) => state.openModal);
   const { data: channels, isPending, isError } = useChannels(selectedGuildId);
+  const { data: me } = useMe();
+  const { data: guilds } = useGuilds();
+  const guild = guilds?.find((candidate) => candidate.id === selectedGuildId);
+  const isOwner = guild !== undefined && me !== undefined && guild.owner_id === me.id;
 
   if (!selectedGuildId) {
     return <p className="px-2 text-sm text-neutral-500">Select a guild to see its channels.</p>;
@@ -35,6 +41,7 @@ export default function ChannelList() {
             id={channel.id}
             name={channel.name}
             isSelected={channel.id === selectedChannelId}
+            isOwner={isOwner}
           />
         ))}
       </ul>

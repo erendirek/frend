@@ -9,6 +9,9 @@ beforeEach(() => {
     drafts: {},
     isCreateGuildModalOpen: false,
     isCreateChannelModalOpen: false,
+    isJoinGuildModalOpen: false,
+    isGuildSettingsModalOpen: false,
+    isChannelSettingsModalOpen: false,
   });
 });
 
@@ -61,5 +64,23 @@ describe("useChatUiStore", () => {
 
     useChatUiStore.getState().openModal("createChannel");
     expect(useChatUiStore.getState().isCreateChannelModalOpen).toBe(true);
+  });
+
+  it("openModal closes any other open modal (mutually exclusive)", () => {
+    useChatUiStore.getState().openModal("createGuild");
+    useChatUiStore.getState().openModal("joinGuild");
+
+    const state = useChatUiStore.getState();
+    expect(state.isCreateGuildModalOpen).toBe(false);
+    expect(state.isJoinGuildModalOpen).toBe(true);
+  });
+
+  it("opens guildSettings and channelSettings modals", () => {
+    useChatUiStore.getState().openModal("guildSettings");
+    expect(useChatUiStore.getState().isGuildSettingsModalOpen).toBe(true);
+
+    useChatUiStore.getState().openModal("channelSettings");
+    expect(useChatUiStore.getState().isGuildSettingsModalOpen).toBe(false);
+    expect(useChatUiStore.getState().isChannelSettingsModalOpen).toBe(true);
   });
 });
