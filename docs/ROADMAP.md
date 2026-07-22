@@ -82,6 +82,23 @@ toward voice/video and desktop. Every phase ships with **tests** and via **PR + 
 
 ---
 
+## Phase 4.5 — Guild & Channel Management
+
+**Goal:** Wire the backend routes Phase 4 left unused into the UI — no new backend
+features, just closing the gap between what's built and what's usable.
+
+- Guild rename/delete (owner-only), join (by guild ID, no invite-code system yet), leave.
+- Member list panel (`GET /guilds/:id/members`).
+- Channel rename/delete (owner-only).
+- Small backend DTO addition: `username` on `GuildMemberResponse` and `MessageResponse`
+  (JOIN `users`, no migration) so members/messages show real names instead of raw UUIDs.
+
+**Tests:** Rust integration tests for the JOIN queries; Vitest for new hooks/modals.
+**Done when:** a user can join a guild by ID, see real usernames in the member list and
+message feed, and owners can rename/delete guilds and channels from the UI.
+
+---
+
 ## Phase 5 — DMs & Presence
 
 - One-to-one (DM) channels; user search.

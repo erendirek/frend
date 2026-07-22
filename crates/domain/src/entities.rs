@@ -52,6 +52,7 @@ pub struct Channel {
 pub struct GuildMember {
     pub guild_id: Uuid,
     pub user_id: Uuid,
+    pub username: String,
     pub role: String,
     pub joined_at: DateTime<Utc>,
 }
@@ -67,6 +68,7 @@ pub struct Message {
     pub id: Uuid,
     pub channel_id: Uuid,
     pub user_id: Uuid,
+    pub username: String,
     pub content: String,
     pub created_at: DateTime<Utc>,
 }

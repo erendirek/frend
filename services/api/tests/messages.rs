@@ -63,21 +63,27 @@ fn unique_suffix() -> String {
 }
 
 async fn register(app: &axum::Router, label: &str) -> String {
+    let (token, _username) = register_with_username(app, label).await;
+    token
+}
+
+async fn register_with_username(app: &axum::Router, label: &str) -> (String, String) {
     let suffix = unique_suffix();
+    let username = format!("{label}-{suffix}");
     let (status, body) = request(
         app,
         Method::POST,
         "/auth/register",
         None,
         Some(json!({
-            "username": format!("{label}-{suffix}"),
+            "username": username,
             "email": format!("{label}-{suffix}@example.com"),
             "password": "hunter22properpassword",
         })),
     )
     .await;
     assert_eq!(status, StatusCode::CREATED);
-    body["access_token"].as_str().unwrap().to_string()
+    (body["access_token"].as_str().unwrap().to_string(), username)
 }
 
 /// Creates a guild + channel as `owner_token`, returns the channel id.
@@ -108,7 +114,7 @@ async fn create_channel(app: &axum::Router, owner_token: &str) -> String {
 #[tokio::test]
 async fn posts_and_lists_messages_newest_first() {
     let app = test_app().await;
-    let owner_token = register(&app, "owner").await;
+    let (owner_token, owner_username) = register_with_username(&app, "owner").await;
     let channel_id = create_channel(&app, &owner_token).await;
 
     let (status, first) = request(
@@ -122,6 +128,7 @@ async fn posts_and_lists_messages_newest_first() {
     assert_eq!(status, StatusCode::CREATED);
     assert_eq!(first["content"], "first message");
     assert_eq!(first["channel_id"], channel_id);
+    assert_eq!(first["username"], owner_username);
 
     let (status, second) = request(
         &app,
@@ -146,6 +153,8 @@ async fn posts_and_lists_messages_newest_first() {
     assert_eq!(messages.len(), 2);
     assert_eq!(messages[0]["id"], second["id"]);
     assert_eq!(messages[1]["id"], first["id"]);
+    assert_eq!(messages[0]["username"], owner_username);
+    assert_eq!(messages[1]["username"], owner_username);
 }
 
 #[tokio::test]

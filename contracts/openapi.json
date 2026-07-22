@@ -880,6 +880,7 @@
         "type": "object",
         "required": [
           "user_id",
+          "username",
           "role",
           "joined_at"
         ],
@@ -894,6 +895,9 @@
           "user_id": {
             "type": "string",
             "format": "uuid"
+          },
+          "username": {
+            "type": "string"
           }
         }
       },
@@ -960,6 +964,7 @@
           "id",
           "channel_id",
           "user_id",
+          "username",
           "content",
           "created_at"
         ],
@@ -982,6 +987,9 @@
           "user_id": {
             "type": "string",
             "format": "uuid"
+          },
+          "username": {
+            "type": "string"
           }
         }
       },

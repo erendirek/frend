@@ -203,7 +203,14 @@ async fn guild_channel_membership_flow() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body.as_array().unwrap().len(), 2);
+    let members = body.as_array().unwrap();
+    assert_eq!(members.len(), 2);
+    for member in members {
+        assert!(
+            member["username"].as_str().is_some_and(|u| !u.is_empty()),
+            "member is missing a non-empty username: {member}"
+        );
+    }
 
     // A non-owner member cannot rename a channel.
     let (status, _) = request(
