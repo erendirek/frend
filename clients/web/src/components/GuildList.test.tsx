@@ -101,36 +101,4 @@ describe("GuildList", () => {
     expect(useChatUiStore.getState().isJoinGuildModalOpen).toBe(true);
   });
 
-  it("shows a settings affordance only for the selected guild", async () => {
-    vi.mocked(apiClient.GET).mockResolvedValue({
-      data: [
-        { id: "guild-1", name: "Guild One", owner_id: "u1", created_at: "t", updated_at: "t" },
-        { id: "guild-2", name: "Guild Two", owner_id: "u1", created_at: "t", updated_at: "t" },
-      ],
-      error: undefined,
-      response: new Response(),
-    } as never);
-    useChatUiStore.setState({ selectedGuildId: "guild-2" });
-
-    renderGuildList();
-
-    await waitFor(() => expect(screen.getByText("Guild One")).toBeInTheDocument());
-    expect(screen.getAllByRole("button", { name: "Guild settings" })).toHaveLength(1);
-  });
-
-  it("opens the guild-settings modal when the settings button is clicked", async () => {
-    vi.mocked(apiClient.GET).mockResolvedValue({
-      data: [{ id: "guild-1", name: "Guild One", owner_id: "u1", created_at: "t", updated_at: "t" }],
-      error: undefined,
-      response: new Response(),
-    } as never);
-    useChatUiStore.setState({ selectedGuildId: "guild-1" });
-    const user = userEvent.setup();
-
-    renderGuildList();
-
-    await user.click(await screen.findByRole("button", { name: "Guild settings" }));
-
-    expect(useChatUiStore.getState().isGuildSettingsModalOpen).toBe(true);
-  });
 });

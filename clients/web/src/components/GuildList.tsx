@@ -3,7 +3,9 @@ import { ArrowRight, Plus } from "lucide-react";
 import { useGuilds } from "../lib/useGuilds";
 import { useChatUiStore } from "../store/chatUiStore";
 import GuildListItem from "./GuildListItem";
-import IconButton from "./IconButton";
+
+const railButtonClassName =
+  "flex h-12 w-12 items-center justify-center rounded-full text-text-muted hover:bg-surface-raised hover:text-text-primary";
 
 export default function GuildList() {
   const { data: guilds, isPending, isError } = useGuilds();
@@ -11,21 +13,13 @@ export default function GuildList() {
   const openModal = useChatUiStore((state) => state.openModal);
 
   return (
-    <div className="flex flex-col gap-1">
-      <div className="flex items-center justify-between px-2 py-1">
-        <h2 className="text-xs font-semibold tracking-wide text-text-muted uppercase">Guilds</h2>
-        <div className="flex gap-1">
-          <IconButton onClick={() => openModal("joinGuild")} aria-label="Join a server">
-            <ArrowRight aria-hidden size={16} />
-          </IconButton>
-          <IconButton onClick={() => openModal("createGuild")} aria-label="Create guild">
-            <Plus aria-hidden size={16} />
-          </IconButton>
-        </div>
-      </div>
-      {isPending && <p className="px-2 text-sm text-text-faint">Loading…</p>}
-      {isError && <p className="px-2 text-sm text-danger-text">Failed to load guilds.</p>}
-      <ul>
+    <div className="flex flex-col items-center gap-2 py-2">
+      <h2 className="sr-only">Guilds</h2>
+      {isPending && <p className="px-1 text-center text-[11px] text-text-faint">Loading…</p>}
+      {isError && (
+        <p className="px-1 text-center text-[11px] text-danger-text">Failed to load guilds.</p>
+      )}
+      <ul className="flex flex-col items-center gap-2">
         {guilds?.map((guild) => (
           <GuildListItem
             key={guild.id}
@@ -35,6 +29,24 @@ export default function GuildList() {
           />
         ))}
       </ul>
+      <div className="flex flex-col items-center gap-1 border-t border-border-subtle pt-2">
+        <button
+          type="button"
+          onClick={() => openModal("createGuild")}
+          aria-label="Create guild"
+          className={railButtonClassName}
+        >
+          <Plus aria-hidden size={20} />
+        </button>
+        <button
+          type="button"
+          onClick={() => openModal("joinGuild")}
+          aria-label="Join a server"
+          className={railButtonClassName}
+        >
+          <ArrowRight aria-hidden size={20} />
+        </button>
+      </div>
     </div>
   );
 }
