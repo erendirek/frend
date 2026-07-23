@@ -146,6 +146,30 @@ surface, or a fresh audit.
 - One-to-one (DM) channels; user search.
 - Persistent/distributed presence (Redis if needed: online/offline/typing).
 
+Scoped down to **DMs + user search only** for the initial pass — no presence/typing/
+Redis work (revisit with its own ADR once the API is actually deployed as multiple
+instances). `GET /users/search` ships **open**: any user can find and start a DM with
+any other user, no request/approval step. That gets tightened in Phase 5.5.
+
+---
+
+## Phase 5.5 — Friends System
+
+**Goal:** Replace Phase 5's open "search/DM anyone" model with a friend-request flow —
+users can only discover and DM people who have accepted a friend request.
+
+- `friend_requests`/`friendships` table: pending/accepted/blocked state between two users.
+- Send / accept / decline a friend request; unfriend; list friends and pending requests.
+- `GET /users/search` narrows to friends only (was global in Phase 5).
+- Frontend: send/accept/decline UI, friends list, pending-request indicator.
+
+**Tests:** Rust integration tests for the request/accept/decline/block state machine and
+the tightened search scoping; Vitest/component tests for the new UI.
+**Done when:** a user can only search for and start a DM with an accepted friend; friend
+requests can be sent, accepted, and declined end-to-end.
+
+---
+
 ## Phase 6 — Media Service (Rust SFU) — Voice
 
 - `services/media` (crate `frend-media`): str0m/webrtc-rs based SFU.
