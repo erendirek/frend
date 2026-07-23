@@ -7,6 +7,7 @@ use serde_json::{json, Value};
 use sqlx::PgPool;
 use tower_http::cors::CorsLayer;
 
+mod channel_authz;
 mod error;
 mod extractors;
 mod gateway;
@@ -63,6 +64,11 @@ pub fn app(pool: PgPool) -> Router {
             "/channels/:channel_id/messages",
             get(routes::messages::list_messages).post(routes::messages::create_message),
         )
+        .route(
+            "/dms",
+            get(routes::dms::list_dms).post(routes::dms::start_dm),
+        )
+        .route("/users/search", get(routes::users::search_users))
         .route("/gateway", get(gateway::ws_handler))
         .layer(CorsLayer::permissive())
         .with_state(state)

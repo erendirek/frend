@@ -22,7 +22,7 @@ use tokio::sync::mpsc;
 use tokio::time::timeout;
 use uuid::Uuid;
 
-use crate::guild_authz::require_membership;
+use crate::channel_authz::authorize_channel_access;
 use crate::jwt;
 use crate::state::AppState;
 
@@ -286,7 +286,7 @@ async fn authorize_channel_member(
         .await
         .map_err(|e| e.to_string())?
         .ok_or_else(|| "channel not found".to_string())?;
-    require_membership(state, channel.guild_id, user_id)
+    authorize_channel_access(state, &channel, user_id)
         .await
         .map_err(|e| e.to_string())?;
     Ok(())

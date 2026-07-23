@@ -145,8 +145,8 @@ impl UpdateChannelRequest {
 #[derive(Debug, Clone, Serialize, ToSchema)]
 pub struct ChannelResponse {
     pub id: Uuid,
-    pub guild_id: Uuid,
-    pub name: String,
+    pub guild_id: Option<Uuid>,
+    pub name: Option<String>,
     pub created_at: DateTime<Utc>,
 }
 
@@ -156,6 +156,39 @@ impl From<&Channel> for ChannelResponse {
             id: channel.id,
             guild_id: channel.guild_id,
             name: channel.name.clone(),
+            created_at: channel.created_at,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize, ToSchema)]
+pub struct StartDmRequest {
+    pub user_id: Uuid,
+}
+
+impl StartDmRequest {
+    /// Shape validation only (not existence of `user_id`, a storage concern).
+    /// A user cannot start a DM with themselves.
+    pub fn validate(&self, requester_id: Uuid) -> Result<(), GuildError> {
+        if self.user_id == requester_id {
+            return Err(GuildError::InvalidDmTarget);
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub struct DmChannelResponse {
+    pub id: Uuid,
+    pub other_user: UserProfile,
+    pub created_at: DateTime<Utc>,
+}
+
+impl DmChannelResponse {
+    pub fn new(channel: &Channel, other_user: &User) -> Self {
+        Self {
+            id: channel.id,
+            other_user: UserProfile::from(other_user),
             created_at: channel.created_at,
         }
     }

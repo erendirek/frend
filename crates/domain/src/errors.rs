@@ -42,6 +42,8 @@ pub enum GuildError {
     OwnerCannotLeave,
     #[error("message content must be between 1 and 4000 characters")]
     InvalidMessageContent,
+    #[error("you cannot start a DM with yourself")]
+    InvalidDmTarget,
     #[error("storage error: {0}")]
     Storage(String),
 }

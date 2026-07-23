@@ -43,7 +43,8 @@ impl IntoResponse for ApiError {
                 let status = match err {
                     GuildError::InvalidName
                     | GuildError::OwnerCannotLeave
-                    | GuildError::InvalidMessageContent => StatusCode::BAD_REQUEST,
+                    | GuildError::InvalidMessageContent
+                    | GuildError::InvalidDmTarget => StatusCode::BAD_REQUEST,
                     GuildError::NotAMember | GuildError::NotOwner => StatusCode::FORBIDDEN,
                     GuildError::NotFound | GuildError::ChannelNotFound => StatusCode::NOT_FOUND,
                     GuildError::AlreadyMember => StatusCode::CONFLICT,

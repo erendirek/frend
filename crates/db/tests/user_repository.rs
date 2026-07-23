@@ -108,3 +108,68 @@ async fn duplicate_username_is_rejected() {
 
     assert_eq!(result.unwrap_err(), AuthError::UserAlreadyExists);
 }
+
+#[tokio::test]
+async fn searches_users_by_username_prefix() {
+    let pool = test_pool().await;
+    let repo = PgUserRepository::new(pool);
+    let suffix = unique_suffix();
+    let prefix = format!("searchable-{suffix}");
+
+    let matching = repo
+        .create(
+            &format!("{prefix}-alice"),
+            &format!("alice-{suffix}@example.com"),
+            "hash",
+        )
+        .await
+        .expect("create should succeed");
+    let searcher = repo
+        .create(
+            &format!("{prefix}-bob"),
+            &format!("bob-{suffix}@example.com"),
+            "hash",
+        )
+        .await
+        .expect("create should succeed");
+    repo.create(
+        &format!("unrelated-{suffix}"),
+        &format!("carol-{suffix}@example.com"),
+        "hash",
+    )
+    .await
+    .expect("create should succeed");
+
+    let results = repo
+        .search_by_username_prefix(&prefix, searcher.id, 20)
+        .await
+        .expect("search should succeed");
+
+    assert_eq!(results.len(), 1);
+    assert_eq!(results[0].id, matching.id);
+}
+
+#[tokio::test]
+async fn search_by_username_prefix_respects_limit() {
+    let pool = test_pool().await;
+    let repo = PgUserRepository::new(pool);
+    let suffix = unique_suffix();
+    let prefix = format!("limited-{suffix}");
+
+    for i in 0..3 {
+        repo.create(
+            &format!("{prefix}-{i}"),
+            &format!("{prefix}-{i}@example.com"),
+            "hash",
+        )
+        .await
+        .expect("create should succeed");
+    }
+
+    let results = repo
+        .search_by_username_prefix(&prefix, Uuid::new_v4(), 2)
+        .await
+        .expect("search should succeed");
+
+    assert_eq!(results.len(), 2);
+}

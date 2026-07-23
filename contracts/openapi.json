@@ -257,6 +257,73 @@
         ]
       }
     },
+    "/dms": {
+      "get": {
+        "tags": [
+          "dms"
+        ],
+        "operationId": "list_dms",
+        "responses": {
+          "200": {
+            "description": "DM channels for the current user, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DmChannelResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "dms"
+        ],
+        "operationId": "start_dm",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartDmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Existing or newly created DM channel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DmChannelResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Cannot start a DM with yourself"
+          },
+          "404": {
+            "description": "Target user not found"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
     "/guilds": {
       "get": {
         "tags": [
@@ -793,6 +860,45 @@
           }
         ]
       }
+    },
+    "/users/search": {
+      "get": {
+        "tags": [
+          "users"
+        ],
+        "operationId": "search_users",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Username prefix to search for",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Users whose username starts with q, excluding the caller",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserProfile"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -821,8 +927,6 @@
         "type": "object",
         "required": [
           "id",
-          "guild_id",
-          "name",
           "created_at"
         ],
         "properties": {
@@ -831,7 +935,10 @@
             "format": "date-time"
           },
           "guild_id": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "uuid"
           },
           "id": {
@@ -839,7 +946,10 @@
             "format": "uuid"
           },
           "name": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -873,6 +983,27 @@
         "properties": {
           "content": {
             "type": "string"
+          }
+        }
+      },
+      "DmChannelResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "other_user",
+          "created_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "other_user": {
+            "$ref": "#/components/schemas/UserProfile"
           }
         }
       },
@@ -1023,6 +1154,18 @@
           }
         }
       },
+      "StartDmRequest": {
+        "type": "object",
+        "required": [
+          "user_id"
+        ],
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "UpdateChannelRequest": {
         "type": "object",
         "required": [
@@ -1090,6 +1233,14 @@
     {
       "name": "messages",
       "description": "Message persistence and history under a channel"
+    },
+    {
+      "name": "dms",
+      "description": "One-to-one direct message channels"
+    },
+    {
+      "name": "users",
+      "description": "User search"
     }
   ]
 }

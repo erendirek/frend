@@ -84,4 +84,29 @@ impl UserRepository for PgUserRepository {
         .await
         .map_err(map_sqlx_error)
     }
+
+    async fn search_by_username_prefix(
+        &self,
+        prefix: &str,
+        exclude_user_id: Uuid,
+        limit: i64,
+    ) -> Result<Vec<User>, AuthError> {
+        let pattern = format!("{prefix}%");
+        sqlx::query_as!(
+            User,
+            r#"
+            select id, username, email, password_hash, created_at, updated_at
+            from users
+            where username ilike $1 and id != $2
+            order by username
+            limit $3
+            "#,
+            pattern,
+            exclude_user_id,
+            limit,
+        )
+        .fetch_all(&self.pool)
+        .await
+        .map_err(map_sqlx_error)
+    }
 }

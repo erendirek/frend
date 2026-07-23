@@ -283,3 +283,80 @@ async fn subscribing_to_a_channel_you_are_not_a_member_of_is_rejected() {
     let event = recv_json(&mut ws).await;
     assert_eq!(event["op"], "ERROR");
 }
+
+/// Starts a DM (as `token_a`, targeting `user_id_b`) via REST, returns the
+/// DM channel id.
+async fn start_dm(app: &axum::Router, token_a: &str, user_id_b: &str) -> String {
+    let (status, body) = request(
+        app,
+        Method::POST,
+        "/dms",
+        Some(token_a),
+        Some(json!({ "user_id": user_id_b })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{status:?}: {body:?}");
+    body["id"].as_str().unwrap().to_string()
+}
+
+#[tokio::test]
+async fn dm_participant_can_subscribe_and_receive_messages() {
+    let router = build_shared_app().await;
+    let gateway_url = spawn_ws_server(router.clone()).await;
+
+    let token_a = register(&router, "gw-dm-a").await;
+    let token_b = register(&router, "gw-dm-b").await;
+    let (_, id_b_body) = request(&router, Method::GET, "/me", Some(&token_b), None).await;
+    let id_b = id_b_body["id"].as_str().unwrap().to_string();
+
+    let channel_id = start_dm(&router, &token_a, &id_b).await;
+
+    let mut ws_a = connect_and_identify(&gateway_url, &token_a).await;
+    let mut ws_b = connect_and_identify(&gateway_url, &token_b).await;
+
+    send_op(&mut ws_a, "SUBSCRIBE", json!({ "channel_id": channel_id })).await;
+    let presence = recv_json(&mut ws_a).await;
+    assert_eq!(presence["op"], "PRESENCE_UPDATE");
+
+    send_op(&mut ws_b, "SUBSCRIBE", json!({ "channel_id": channel_id })).await;
+    let presence = recv_json(&mut ws_b).await;
+    assert_eq!(presence["op"], "PRESENCE_UPDATE");
+    let presence_after_b_joined = recv_json(&mut ws_a).await;
+    assert_eq!(presence_after_b_joined["op"], "PRESENCE_UPDATE");
+
+    let (status, _) = request(
+        &router,
+        Method::POST,
+        &format!("/channels/{channel_id}/messages"),
+        Some(&token_a),
+        Some(json!({ "content": "hey b" })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CREATED);
+
+    let event_a = recv_json(&mut ws_a).await;
+    assert_eq!(event_a["op"], "MESSAGE_CREATE");
+    let event_b = recv_json(&mut ws_b).await;
+    assert_eq!(event_b["op"], "MESSAGE_CREATE");
+    assert_eq!(event_b["d"]["message"]["content"], "hey b");
+}
+
+#[tokio::test]
+async fn non_participant_cannot_subscribe_to_a_dm_channel() {
+    let router = build_shared_app().await;
+    let gateway_url = spawn_ws_server(router.clone()).await;
+
+    let token_a = register(&router, "gw-dm-c").await;
+    let token_b = register(&router, "gw-dm-d").await;
+    let outsider_token = register(&router, "gw-dm-outsider").await;
+    let (_, id_b_body) = request(&router, Method::GET, "/me", Some(&token_b), None).await;
+    let id_b = id_b_body["id"].as_str().unwrap().to_string();
+
+    let channel_id = start_dm(&router, &token_a, &id_b).await;
+
+    let mut ws = connect_and_identify(&gateway_url, &outsider_token).await;
+    send_op(&mut ws, "SUBSCRIBE", json!({ "channel_id": channel_id })).await;
+
+    let event = recv_json(&mut ws).await;
+    assert_eq!(event["op"], "ERROR");
+}

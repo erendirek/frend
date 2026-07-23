@@ -25,6 +25,15 @@ pub trait UserRepository {
     ) -> impl Future<Output = Result<Option<User>, AuthError>> + Send;
 
     fn find_by_id(&self, id: Uuid) -> impl Future<Output = Result<Option<User>, AuthError>> + Send;
+
+    /// Users whose username starts with `prefix` (case-insensitive),
+    /// excluding `exclude_user_id`, ordered by username, capped at `limit`.
+    fn search_by_username_prefix(
+        &self,
+        prefix: &str,
+        exclude_user_id: Uuid,
+        limit: i64,
+    ) -> impl Future<Output = Result<Vec<User>, AuthError>> + Send;
 }
 
 pub trait RefreshTokenRepository {
@@ -108,6 +117,20 @@ pub trait ChannelRepository {
     ) -> impl Future<Output = Result<Channel, GuildError>> + Send;
 
     fn delete(&self, id: Uuid) -> impl Future<Output = Result<(), GuildError>> + Send;
+
+    /// Returns the existing DM channel between `user_a` and `user_b`, or
+    /// creates it — idempotent and symmetric regardless of argument order.
+    fn find_or_create_dm(
+        &self,
+        user_a: Uuid,
+        user_b: Uuid,
+    ) -> impl Future<Output = Result<Channel, GuildError>> + Send;
+
+    /// Every DM channel `user_id` participates in, newest first.
+    fn list_dms_for_user(
+        &self,
+        user_id: Uuid,
+    ) -> impl Future<Output = Result<Vec<Channel>, GuildError>> + Send;
 }
 
 pub trait GuildMemberRepository {

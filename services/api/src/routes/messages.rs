@@ -2,15 +2,16 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::Json;
 use frend_domain::dto::{CreateMessageRequest, MessageResponse};
+use frend_domain::entities::Channel;
 use frend_domain::errors::GuildError;
 use frend_domain::ports::{ChannelRepository, MessageRepository};
 use serde::Deserialize;
 use uuid::Uuid;
 
+use crate::channel_authz::authorize_channel_access;
 use crate::error::ApiError;
 use crate::extractors::AuthUser;
 use crate::gateway::ServerEvent;
-use crate::guild_authz::require_membership;
 use crate::state::AppState;
 
 #[derive(Debug, Deserialize)]
@@ -19,13 +20,12 @@ pub struct ListMessagesQuery {
     pub before: Option<Uuid>,
 }
 
-async fn channel_guild_id(state: &AppState, channel_id: Uuid) -> Result<Uuid, GuildError> {
-    let channel = state
+async fn load_channel(state: &AppState, channel_id: Uuid) -> Result<Channel, GuildError> {
+    state
         .channel_repo
         .find_by_id(channel_id)
         .await?
-        .ok_or(GuildError::ChannelNotFound)?;
-    Ok(channel.guild_id)
+        .ok_or(GuildError::ChannelNotFound)
 }
 
 #[utoipa::path(
@@ -48,8 +48,8 @@ pub async fn create_message(
     Json(payload): Json<CreateMessageRequest>,
 ) -> Result<(StatusCode, Json<MessageResponse>), ApiError> {
     payload.validate()?;
-    let guild_id = channel_guild_id(&state, channel_id).await?;
-    require_membership(&state, guild_id, auth_user.user_id).await?;
+    let channel = load_channel(&state, channel_id).await?;
+    authorize_channel_access(&state, &channel, auth_user.user_id).await?;
 
     let message = state
         .message_repo
@@ -88,8 +88,8 @@ pub async fn list_messages(
     Path(channel_id): Path<Uuid>,
     Query(params): Query<ListMessagesQuery>,
 ) -> Result<Json<Vec<MessageResponse>>, ApiError> {
-    let guild_id = channel_guild_id(&state, channel_id).await?;
-    require_membership(&state, guild_id, auth_user.user_id).await?;
+    let channel = load_channel(&state, channel_id).await?;
+    authorize_channel_access(&state, &channel, auth_user.user_id).await?;
 
     let messages = state
         .message_repo
