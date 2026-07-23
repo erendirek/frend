@@ -12,6 +12,7 @@ beforeEach(() => {
     isJoinGuildModalOpen: false,
     isGuildSettingsModalOpen: false,
     isChannelSettingsModalOpen: false,
+    isStartDmModalOpen: false,
     isSidebarOverlayOpen: false,
   });
 });
@@ -83,6 +84,14 @@ describe("useChatUiStore", () => {
     useChatUiStore.getState().openModal("channelSettings");
     expect(useChatUiStore.getState().isGuildSettingsModalOpen).toBe(false);
     expect(useChatUiStore.getState().isChannelSettingsModalOpen).toBe(true);
+  });
+
+  it("opens the startDm modal", () => {
+    useChatUiStore.getState().openModal("startDm");
+    expect(useChatUiStore.getState().isStartDmModalOpen).toBe(true);
+
+    useChatUiStore.getState().closeModal();
+    expect(useChatUiStore.getState().isStartDmModalOpen).toBe(false);
   });
 
   it("starts with the sidebar overlay closed", () => {

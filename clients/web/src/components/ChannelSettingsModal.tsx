@@ -32,11 +32,12 @@ export default function ChannelSettingsModal() {
 
   useEffect(() => {
     if (channel) {
-      setName(channel.name);
+      setName(channel.name ?? "");
     }
   }, [channel]);
 
-  const isOwner = guild !== undefined && me !== undefined && guild.owner_id === me.id;
+  const isOwner =
+    guild !== undefined && me !== undefined && guild.owner_id === me.id;
 
   if (!isOpen || !guildId || !channelId || !guild || !channel || !isOwner) {
     return null;
@@ -91,9 +92,14 @@ export default function ChannelSettingsModal() {
       <div className="flex flex-col gap-2 border-t border-border-subtle pt-3">
         {confirmingDelete ? (
           <>
-            <p className="text-xs text-danger-text">Delete #{channel.name}? This cannot be undone.</p>
+            <p className="text-xs text-danger-text">
+              Delete #{channel.name}? This cannot be undone.
+            </p>
             <div className="flex justify-end gap-2">
-              <Button variant="secondary" onClick={() => setConfirmingDelete(false)}>
+              <Button
+                variant="secondary"
+                onClick={() => setConfirmingDelete(false)}
+              >
                 Cancel
               </Button>
               <Button

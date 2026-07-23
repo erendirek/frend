@@ -21,10 +21,13 @@ test("login, send a message, and see it appear", async ({ page, request }) => {
   expect(guildResponse.ok()).toBeTruthy();
   const guild = await guildResponse.json();
 
-  const channelResponse = await request.post(`${API_BASE_URL}/guilds/${guild.id}/channels`, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-    data: { name: "general" },
-  });
+  const channelResponse = await request.post(
+    `${API_BASE_URL}/guilds/${guild.id}/channels`,
+    {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      data: { name: "general" },
+    },
+  );
   expect(channelResponse.ok()).toBeTruthy();
   const channel = await channelResponse.json();
 
@@ -38,7 +41,7 @@ test("login, send a message, and see it appear", async ({ page, request }) => {
   await expect(page.getByText("general", { exact: false })).toBeVisible();
 
   const messageText = `hello from e2e ${unique}`;
-  await page.getByLabel("Message").fill(messageText);
+  await page.getByLabel("Message", { exact: true }).fill(messageText);
   await page.getByRole("button", { name: "Send" }).click();
 
   await expect(page.getByText(messageText)).toBeVisible();

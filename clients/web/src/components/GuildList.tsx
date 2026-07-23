@@ -1,4 +1,5 @@
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight, MessageCircle, Plus } from "lucide-react";
+import { Link } from "react-router-dom";
 
 import { useGuilds } from "../lib/useGuilds";
 import { useChatUiStore } from "../store/chatUiStore";
@@ -15,9 +16,26 @@ export default function GuildList() {
   return (
     <div className="flex flex-col items-center gap-2 py-2">
       <h2 className="sr-only">Guilds</h2>
-      {isPending && <p className="px-1 text-center text-[11px] text-text-faint">Loading…</p>}
+      <Link
+        to="/app/dm"
+        aria-label="Direct messages"
+        aria-current={selectedGuildId === "dm" ? "true" : undefined}
+        className={`flex h-12 w-12 items-center justify-center rounded-full ${
+          selectedGuildId === "dm"
+            ? "bg-surface-raised text-text-selected"
+            : "text-text-muted hover:bg-surface-raised hover:text-text-primary"
+        }`}
+      >
+        <MessageCircle aria-hidden size={22} />
+      </Link>
+      <div className="w-8 border-t border-border-subtle" />
+      {isPending && (
+        <p className="px-1 text-center text-[11px] text-text-faint">Loading…</p>
+      )}
       {isError && (
-        <p className="px-1 text-center text-[11px] text-danger-text">Failed to load guilds.</p>
+        <p className="px-1 text-center text-[11px] text-danger-text">
+          Failed to load guilds.
+        </p>
       )}
       <ul className="flex flex-col items-center gap-2">
         {guilds?.map((guild) => (

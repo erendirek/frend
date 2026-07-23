@@ -14,7 +14,9 @@ vi.mock("../lib/apiClient", () => ({
 }));
 
 function renderGuildList() {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   return render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter>
@@ -44,8 +46,20 @@ describe("GuildList", () => {
   it("renders the fetched guilds and highlights the selected one", async () => {
     vi.mocked(apiClient.GET).mockResolvedValue({
       data: [
-        { id: "guild-1", name: "Guild One", owner_id: "u1", created_at: "t", updated_at: "t" },
-        { id: "guild-2", name: "Guild Two", owner_id: "u1", created_at: "t", updated_at: "t" },
+        {
+          id: "guild-1",
+          name: "Guild One",
+          owner_id: "u1",
+          created_at: "t",
+          updated_at: "t",
+        },
+        {
+          id: "guild-2",
+          name: "Guild Two",
+          owner_id: "u1",
+          created_at: "t",
+          updated_at: "t",
+        },
       ],
       error: undefined,
       response: new Response(),
@@ -54,10 +68,17 @@ describe("GuildList", () => {
 
     renderGuildList();
 
-    await waitFor(() => expect(screen.getByText("Guild One")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText("Guild One")).toBeInTheDocument(),
+    );
     expect(screen.getByText("Guild Two")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Guild Two" })).toHaveAttribute("aria-current", "true");
-    expect(screen.getByRole("link", { name: "Guild One" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("link", { name: "Guild Two" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    expect(screen.getByRole("link", { name: "Guild One" })).not.toHaveAttribute(
+      "aria-current",
+    );
   });
 
   it("shows an error message when the guild list fails to load", async () => {
@@ -69,7 +90,9 @@ describe("GuildList", () => {
 
     renderGuildList();
 
-    expect(await screen.findByText("Failed to load guilds.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Failed to load guilds."),
+    ).toBeInTheDocument();
   });
 
   it("opens the create-guild modal when the + button is clicked", async () => {
@@ -102,4 +125,18 @@ describe("GuildList", () => {
     expect(useChatUiStore.getState().isJoinGuildModalOpen).toBe(true);
   });
 
+  it("highlights the direct-messages entry when it is selected", async () => {
+    vi.mocked(apiClient.GET).mockResolvedValue({
+      data: [],
+      error: undefined,
+      response: new Response(),
+    } as never);
+    useChatUiStore.setState({ selectedGuildId: "dm" });
+
+    renderGuildList();
+
+    expect(
+      screen.getByRole("link", { name: "Direct messages" }),
+    ).toHaveAttribute("aria-current", "true");
+  });
 });

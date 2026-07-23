@@ -38,13 +38,17 @@ describe("Sidebar", () => {
     renderSidebar();
 
     expect(screen.getByRole("heading", { name: "Guilds" })).toBeInTheDocument();
-    expect(screen.getByText("Select a guild to see its channels.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Select a guild to see its channels."),
+    ).toBeInTheDocument();
   });
 
   it("shows no backdrop when the sidebar overlay is closed", () => {
     renderSidebar();
 
-    expect(screen.queryByTestId("sidebar-overlay-backdrop")).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId("sidebar-overlay-backdrop"),
+    ).not.toBeInTheDocument();
   });
 
   it("shows a backdrop that closes the overlay on click when it's open", async () => {
@@ -55,5 +59,18 @@ describe("Sidebar", () => {
     await user.click(screen.getByTestId("sidebar-overlay-backdrop"));
 
     expect(useChatUiStore.getState().isSidebarOverlayOpen).toBe(false);
+  });
+
+  it("renders the DM list instead of the channel list when direct messages is selected", () => {
+    useChatUiStore.setState({ selectedGuildId: "dm" });
+
+    renderSidebar();
+
+    expect(
+      screen.getByRole("heading", { name: "Direct Messages" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Select a guild to see its channels."),
+    ).not.toBeInTheDocument();
   });
 });

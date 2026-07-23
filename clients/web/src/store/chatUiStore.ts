@@ -5,7 +5,8 @@ type ModalName =
   | "createChannel"
   | "joinGuild"
   | "guildSettings"
-  | "channelSettings";
+  | "channelSettings"
+  | "startDm";
 
 interface ChatUiState {
   selectedGuildId: string | null;
@@ -16,6 +17,7 @@ interface ChatUiState {
   isJoinGuildModalOpen: boolean;
   isGuildSettingsModalOpen: boolean;
   isChannelSettingsModalOpen: boolean;
+  isStartDmModalOpen: boolean;
   isSidebarOverlayOpen: boolean;
 
   selectGuild: (guildId: string | null) => void;
@@ -39,6 +41,7 @@ const closedModals = {
   isJoinGuildModalOpen: false,
   isGuildSettingsModalOpen: false,
   isChannelSettingsModalOpen: false,
+  isStartDmModalOpen: false,
 };
 
 const modalFlagByName: Record<ModalName, keyof typeof closedModals> = {
@@ -47,6 +50,7 @@ const modalFlagByName: Record<ModalName, keyof typeof closedModals> = {
   joinGuild: "isJoinGuildModalOpen",
   guildSettings: "isGuildSettingsModalOpen",
   channelSettings: "isChannelSettingsModalOpen",
+  startDm: "isStartDmModalOpen",
 };
 
 export const useChatUiStore = create<ChatUiState>()((set) => ({
@@ -64,7 +68,8 @@ export const useChatUiStore = create<ChatUiState>()((set) => ({
   selectChannel: (channelId) =>
     set((state) => ({
       selectedChannelId: channelId,
-      isSidebarOverlayOpen: channelId !== null ? false : state.isSidebarOverlayOpen,
+      isSidebarOverlayOpen:
+        channelId !== null ? false : state.isSidebarOverlayOpen,
     })),
   setDraft: (channelId, text) =>
     set((state) => ({ drafts: { ...state.drafts, [channelId]: text } })),
@@ -74,9 +79,11 @@ export const useChatUiStore = create<ChatUiState>()((set) => ({
       delete drafts[channelId];
       return { drafts };
     }),
-  openModal: (modal) => set({ ...closedModals, [modalFlagByName[modal]]: true }),
+  openModal: (modal) =>
+    set({ ...closedModals, [modalFlagByName[modal]]: true }),
   closeModal: () => set(closedModals),
   openSidebarOverlay: () => set({ isSidebarOverlayOpen: true }),
   closeSidebarOverlay: () => set({ isSidebarOverlayOpen: false }),
-  toggleSidebarOverlay: () => set((state) => ({ isSidebarOverlayOpen: !state.isSidebarOverlayOpen })),
+  toggleSidebarOverlay: () =>
+    set((state) => ({ isSidebarOverlayOpen: !state.isSidebarOverlayOpen })),
 }));
