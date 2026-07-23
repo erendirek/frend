@@ -47,7 +47,7 @@ export default function ChatLayout() {
       <div className="flex flex-1 overflow-hidden">
         <Sidebar />
         <MessageArea channelId={channelId ?? null} />
-        {guildId && <MemberListPanel guildId={guildId} />}
+        {guildId && <MemberListPanel guildId={guildId} channelId={channelId ?? null} />}
       </div>
       <CreateGuildModal />
       <CreateChannelModal />
