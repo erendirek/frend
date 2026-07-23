@@ -10,6 +10,7 @@ use tower_http::cors::CorsLayer;
 mod channel_authz;
 mod error;
 mod extractors;
+mod friend_authz;
 mod gateway;
 mod guild_authz;
 mod jwt;
@@ -69,6 +70,25 @@ pub fn app(pool: PgPool) -> Router {
             get(routes::dms::list_dms).post(routes::dms::start_dm),
         )
         .route("/users/search", get(routes::users::search_users))
+        .route("/users/lookup", get(routes::users::lookup_user))
+        .route(
+            "/friends/requests",
+            get(routes::friends::list_pending_requests).post(routes::friends::send_friend_request),
+        )
+        .route(
+            "/friends/requests/:user_id/accept",
+            post(routes::friends::accept_friend_request),
+        )
+        .route(
+            "/friends/requests/:user_id/decline",
+            post(routes::friends::decline_friend_request),
+        )
+        .route("/friends", get(routes::friends::list_friends))
+        .route(
+            "/friends/:user_id",
+            axum::routing::delete(routes::friends::unfriend),
+        )
+        .route("/friends/:user_id/block", post(routes::friends::block_user))
         .route("/gateway", get(gateway::ws_handler))
         .layer(CorsLayer::permissive())
         .with_state(state)
