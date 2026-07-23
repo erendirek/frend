@@ -80,15 +80,53 @@ async fn register(app: &axum::Router, username: &str) -> String {
     body["access_token"].as_str().unwrap().to_string()
 }
 
+async fn me_id(app: &axum::Router, token: &str) -> String {
+    let (status, me) = request(app, Method::GET, "/me", Some(token), None).await;
+    assert_eq!(status, StatusCode::OK);
+    me["id"].as_str().unwrap().to_string()
+}
+
 #[tokio::test]
-async fn searches_users_by_username_prefix_excluding_self() {
+async fn search_only_returns_accepted_friends() {
     let app = test_app().await;
     let suffix = unique_suffix();
     let prefix = format!("searchme-{suffix}");
 
     let searcher_token = register(&app, &format!("{prefix}-searcher")).await;
-    register(&app, &format!("{prefix}-match")).await;
+    let searcher_id = me_id(&app, &searcher_token).await;
+    let match_token = register(&app, &format!("{prefix}-match")).await;
+    let match_id = me_id(&app, &match_token).await;
     register(&app, &format!("unrelated-{suffix}")).await;
+
+    let (status, body) = request(
+        &app,
+        Method::GET,
+        &format!("/users/search?q={prefix}"),
+        Some(&searcher_token),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body.as_array().unwrap().len(), 0);
+
+    let (status, _) = request(
+        &app,
+        Method::POST,
+        "/friends/requests",
+        Some(&searcher_token),
+        Some(json!({ "user_id": match_id })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let (status, _) = request(
+        &app,
+        Method::POST,
+        &format!("/friends/requests/{searcher_id}/accept"),
+        Some(&match_token),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
 
     let (status, body) = request(
         &app,
@@ -102,6 +140,60 @@ async fn searches_users_by_username_prefix_excluding_self() {
     let results = body.as_array().unwrap();
     assert_eq!(results.len(), 1);
     assert_eq!(results[0]["username"], format!("{prefix}-match"));
+}
+
+#[tokio::test]
+async fn lookup_finds_exact_username_regardless_of_friendship() {
+    let app = test_app().await;
+    let suffix = unique_suffix();
+    let username = format!("lookupme-{suffix}");
+
+    let searcher_token = register(&app, &format!("searcher-{suffix}")).await;
+    register(&app, &username).await;
+
+    let (status, body) = request(
+        &app,
+        Method::GET,
+        &format!("/users/lookup?username={username}"),
+        Some(&searcher_token),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["username"], username);
+}
+
+#[tokio::test]
+async fn lookup_excludes_self() {
+    let app = test_app().await;
+    let suffix = unique_suffix();
+    let username = format!("lookupself-{suffix}");
+    let token = register(&app, &username).await;
+
+    let (status, _) = request(
+        &app,
+        Method::GET,
+        &format!("/users/lookup?username={username}"),
+        Some(&token),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn lookup_requires_authentication() {
+    let app = test_app().await;
+
+    let (status, _) = request(
+        &app,
+        Method::GET,
+        "/users/lookup?username=anyone",
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
 }
 
 #[tokio::test]

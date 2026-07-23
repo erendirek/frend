@@ -139,4 +139,58 @@ describe("GuildList", () => {
       screen.getByRole("link", { name: "Direct messages" }),
     ).toHaveAttribute("aria-current", "true");
   });
+
+  it("highlights the friends entry when it is selected", () => {
+    vi.mocked(apiClient.GET).mockResolvedValue({
+      data: [],
+      error: undefined,
+      response: new Response(),
+    } as never);
+    useChatUiStore.setState({ selectedGuildId: "friends" });
+
+    renderGuildList();
+
+    expect(screen.getByRole("link", { name: "Friends" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+  });
+
+  it("shows a badge with the incoming pending-request count", async () => {
+    vi.mocked(apiClient.GET).mockImplementation((path: string) => {
+      if (path === "/friends/requests") {
+        return Promise.resolve({
+          data: [
+            {
+              user: { id: "u1", username: "a", email: "a@example.com" },
+              status: "pending",
+              requested_by_me: false,
+              created_at: "t",
+              updated_at: "t",
+            },
+            {
+              user: { id: "u2", username: "b", email: "b@example.com" },
+              status: "pending",
+              requested_by_me: true,
+              created_at: "t",
+              updated_at: "t",
+            },
+          ],
+          error: undefined,
+          response: new Response(),
+        }) as never;
+      }
+      return Promise.resolve({
+        data: [],
+        error: undefined,
+        response: new Response(),
+      }) as never;
+    });
+
+    renderGuildList();
+
+    expect(
+      await screen.findByTestId("pending-friend-requests-badge"),
+    ).toHaveTextContent("1");
+  });
 });

@@ -2,11 +2,13 @@ import { Menu } from "lucide-react";
 import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 
+import AddFriendModal from "../components/AddFriendModal";
 import Avatar from "../components/Avatar";
 import ChannelSettingsModal from "../components/ChannelSettingsModal";
 import ConnectionStatus from "../components/ConnectionStatus";
 import CreateChannelModal from "../components/CreateChannelModal";
 import CreateGuildModal from "../components/CreateGuildModal";
+import FriendsPanel from "../components/FriendsPanel";
 import GuildSettingsModal from "../components/GuildSettingsModal";
 import JoinGuildModal from "../components/JoinGuildModal";
 import MemberListPanel from "../components/MemberListPanel";
@@ -64,8 +66,12 @@ export default function ChatLayout() {
       </header>
       <div className="relative flex flex-1 overflow-hidden">
         <Sidebar />
-        <MessageArea channelId={channelId ?? null} />
-        {guildId && guildId !== "dm" && (
+        {guildId === "friends" ? (
+          <FriendsPanel />
+        ) : (
+          <MessageArea channelId={channelId ?? null} />
+        )}
+        {guildId && guildId !== "dm" && guildId !== "friends" && (
           <MemberListPanel guildId={guildId} channelId={channelId ?? null} />
         )}
       </div>
@@ -75,6 +81,7 @@ export default function ChatLayout() {
       <GuildSettingsModal />
       <ChannelSettingsModal />
       <UserSearchModal />
+      <AddFriendModal />
       <Toaster />
     </div>
   );

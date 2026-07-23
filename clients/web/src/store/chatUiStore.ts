@@ -6,7 +6,8 @@ type ModalName =
   | "joinGuild"
   | "guildSettings"
   | "channelSettings"
-  | "startDm";
+  | "startDm"
+  | "addFriend";
 
 interface ChatUiState {
   selectedGuildId: string | null;
@@ -18,6 +19,7 @@ interface ChatUiState {
   isGuildSettingsModalOpen: boolean;
   isChannelSettingsModalOpen: boolean;
   isStartDmModalOpen: boolean;
+  isAddFriendModalOpen: boolean;
   isSidebarOverlayOpen: boolean;
 
   selectGuild: (guildId: string | null) => void;
@@ -42,6 +44,7 @@ const closedModals = {
   isGuildSettingsModalOpen: false,
   isChannelSettingsModalOpen: false,
   isStartDmModalOpen: false,
+  isAddFriendModalOpen: false,
 };
 
 const modalFlagByName: Record<ModalName, keyof typeof closedModals> = {
@@ -51,6 +54,7 @@ const modalFlagByName: Record<ModalName, keyof typeof closedModals> = {
   guildSettings: "isGuildSettingsModalOpen",
   channelSettings: "isChannelSettingsModalOpen",
   startDm: "isStartDmModalOpen",
+  addFriend: "isAddFriendModalOpen",
 };
 
 export const useChatUiStore = create<ChatUiState>()((set) => ({

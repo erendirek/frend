@@ -1,12 +1,13 @@
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::Json;
-use frend_domain::errors::{AuthError, GuildError};
+use frend_domain::errors::{AuthError, FriendshipError, GuildError};
 use serde_json::json;
 
 pub enum ApiError {
     Auth(AuthError),
     Guild(GuildError),
+    Friendship(FriendshipError),
 }
 
 impl From<AuthError> for ApiError {
@@ -18,6 +19,12 @@ impl From<AuthError> for ApiError {
 impl From<GuildError> for ApiError {
     fn from(err: GuildError) -> Self {
         Self::Guild(err)
+    }
+}
+
+impl From<FriendshipError> for ApiError {
+    fn from(err: FriendshipError) -> Self {
+        Self::Friendship(err)
     }
 }
 
@@ -49,6 +56,20 @@ impl IntoResponse for ApiError {
                     GuildError::NotFound | GuildError::ChannelNotFound => StatusCode::NOT_FOUND,
                     GuildError::AlreadyMember => StatusCode::CONFLICT,
                     GuildError::Storage(_) => StatusCode::INTERNAL_SERVER_ERROR,
+                };
+                (status, err.to_string())
+            }
+            ApiError::Friendship(err) => {
+                let status = match err {
+                    FriendshipError::SelfRequest => StatusCode::BAD_REQUEST,
+                    FriendshipError::AlreadyFriends | FriendshipError::RequestAlreadyPending => {
+                        StatusCode::CONFLICT
+                    }
+                    FriendshipError::Blocked
+                    | FriendshipError::NotFriends
+                    | FriendshipError::CannotAcceptOwnRequest => StatusCode::FORBIDDEN,
+                    FriendshipError::NotFound => StatusCode::NOT_FOUND,
+                    FriendshipError::Storage(_) => StatusCode::INTERNAL_SERVER_ERROR,
                 };
                 (status, err.to_string())
             }

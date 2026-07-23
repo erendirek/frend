@@ -29,7 +29,11 @@ export default function Sidebar() {
           <GuildList />
         </div>
         <div className="flex w-56 shrink-0 flex-col overflow-y-auto border-r border-border-subtle p-3">
-          {selectedGuildId === "dm" ? <DmList /> : <ChannelList />}
+          {selectedGuildId === "dm" || selectedGuildId === "friends" ? (
+            <DmList />
+          ) : (
+            <ChannelList />
+          )}
         </div>
       </aside>
     </>

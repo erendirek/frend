@@ -19,6 +19,7 @@ test("search for a user, start a DM, and send a message", async ({
     },
   });
   expect(registerA.ok()).toBeTruthy();
+  const { access_token: tokenA } = await registerA.json();
 
   const registerB = await request.post(`${API_BASE_URL}/auth/register`, {
     data: {
@@ -28,6 +29,31 @@ test("search for a user, start a DM, and send a message", async ({
     },
   });
   expect(registerB.ok()).toBeTruthy();
+  const { access_token: tokenB } = await registerB.json();
+
+  const meB = await request.get(`${API_BASE_URL}/me`, {
+    headers: { Authorization: `Bearer ${tokenB}` },
+  });
+  expect(meB.ok()).toBeTruthy();
+  const { id: idB } = await meB.json();
+
+  // `/users/search` only returns accepted friends (Phase 5.5), so A and B
+  // must be friends before A can find B to start a DM.
+  const sendRequest = await request.post(`${API_BASE_URL}/friends/requests`, {
+    headers: { Authorization: `Bearer ${tokenA}` },
+    data: { user_id: idB },
+  });
+  expect(sendRequest.ok()).toBeTruthy();
+  const meA = await request.get(`${API_BASE_URL}/me`, {
+    headers: { Authorization: `Bearer ${tokenA}` },
+  });
+  expect(meA.ok()).toBeTruthy();
+  const { id: idA } = await meA.json();
+  const acceptRequest = await request.post(
+    `${API_BASE_URL}/friends/requests/${idA}/accept`,
+    { headers: { Authorization: `Bearer ${tokenB}` } },
+  );
+  expect(acceptRequest.ok()).toBeTruthy();
 
   await page.goto("/login");
   await page.getByLabel("Email").fill(`e2e-dm-a-${unique}@example.com`);

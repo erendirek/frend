@@ -284,6 +284,35 @@ async fn subscribing_to_a_channel_you_are_not_a_member_of_is_rejected() {
     assert_eq!(event["op"], "ERROR");
 }
 
+/// Sends and accepts a friend request between `token_a`/`user_id_a` and
+/// `token_b`/`user_id_b` so the pair is allowed to DM each other.
+async fn befriend(
+    app: &axum::Router,
+    token_a: &str,
+    user_id_a: &str,
+    token_b: &str,
+    user_id_b: &str,
+) {
+    let (status, _) = request(
+        app,
+        Method::POST,
+        "/friends/requests",
+        Some(token_a),
+        Some(json!({ "user_id": user_id_b })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let (status, _) = request(
+        app,
+        Method::POST,
+        &format!("/friends/requests/{user_id_a}/accept"),
+        Some(token_b),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+}
+
 /// Starts a DM (as `token_a`, targeting `user_id_b`) via REST, returns the
 /// DM channel id.
 async fn start_dm(app: &axum::Router, token_a: &str, user_id_b: &str) -> String {
@@ -306,8 +335,11 @@ async fn dm_participant_can_subscribe_and_receive_messages() {
 
     let token_a = register(&router, "gw-dm-a").await;
     let token_b = register(&router, "gw-dm-b").await;
+    let (_, id_a_body) = request(&router, Method::GET, "/me", Some(&token_a), None).await;
+    let id_a = id_a_body["id"].as_str().unwrap().to_string();
     let (_, id_b_body) = request(&router, Method::GET, "/me", Some(&token_b), None).await;
     let id_b = id_b_body["id"].as_str().unwrap().to_string();
+    befriend(&router, &token_a, &id_a, &token_b, &id_b).await;
 
     let channel_id = start_dm(&router, &token_a, &id_b).await;
 
@@ -349,8 +381,11 @@ async fn non_participant_cannot_subscribe_to_a_dm_channel() {
     let token_a = register(&router, "gw-dm-c").await;
     let token_b = register(&router, "gw-dm-d").await;
     let outsider_token = register(&router, "gw-dm-outsider").await;
+    let (_, id_a_body) = request(&router, Method::GET, "/me", Some(&token_a), None).await;
+    let id_a = id_a_body["id"].as_str().unwrap().to_string();
     let (_, id_b_body) = request(&router, Method::GET, "/me", Some(&token_b), None).await;
     let id_b = id_b_body["id"].as_str().unwrap().to_string();
+    befriend(&router, &token_a, &id_a, &token_b, &id_b).await;
 
     let channel_id = start_dm(&router, &token_a, &id_b).await;
 
@@ -359,4 +394,51 @@ async fn non_participant_cannot_subscribe_to_a_dm_channel() {
 
     let event = recv_json(&mut ws).await;
     assert_eq!(event["op"], "ERROR");
+}
+
+#[tokio::test]
+async fn friend_request_events_push_live_to_a_connected_recipient() {
+    let router = build_shared_app().await;
+    let gateway_url = spawn_ws_server(router.clone()).await;
+
+    let token_a = register(&router, "gw-friend-a").await;
+    let token_b = register(&router, "gw-friend-b").await;
+    let (_, id_a_body) = request(&router, Method::GET, "/me", Some(&token_a), None).await;
+    let id_a = id_a_body["id"].as_str().unwrap().to_string();
+    let (_, id_b_body) = request(&router, Method::GET, "/me", Some(&token_b), None).await;
+    let id_b = id_b_body["id"].as_str().unwrap().to_string();
+
+    // B doesn't need to subscribe to any channel — the per-user registry
+    // reaches them purely from being identified on the connection.
+    let mut ws_b = connect_and_identify(&gateway_url, &token_b).await;
+
+    let (status, _) = request(
+        &router,
+        Method::POST,
+        "/friends/requests",
+        Some(&token_a),
+        Some(json!({ "user_id": id_b })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+
+    let event = recv_json(&mut ws_b).await;
+    assert_eq!(event["op"], "FRIEND_REQUEST_CREATE");
+    assert_eq!(event["d"]["request"]["user"]["id"], id_a);
+
+    let mut ws_a = connect_and_identify(&gateway_url, &token_a).await;
+    let (status, _) = request(
+        &router,
+        Method::POST,
+        &format!("/friends/requests/{id_a}/accept"),
+        Some(&token_b),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+
+    let event_a = recv_json(&mut ws_a).await;
+    assert_eq!(event_a["op"], "FRIEND_REQUEST_ACCEPT");
+    let event_b = recv_json(&mut ws_b).await;
+    assert_eq!(event_b["op"], "FRIEND_REQUEST_ACCEPT");
 }

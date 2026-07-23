@@ -85,11 +85,33 @@ async fn register(app: &axum::Router, label: &str) -> (String, String, String) {
     (token, user_id, username)
 }
 
+async fn befriend(app: &axum::Router, token_a: &str, id_a: &str, token_b: &str, id_b: &str) {
+    let (status, _) = request(
+        app,
+        Method::POST,
+        "/friends/requests",
+        Some(token_a),
+        Some(json!({ "user_id": id_b })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let (status, _) = request(
+        app,
+        Method::POST,
+        &format!("/friends/requests/{id_a}/accept"),
+        Some(token_b),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+}
+
 #[tokio::test]
 async fn start_dm_creates_and_reuses_the_same_channel() {
     let app = test_app().await;
-    let (token_a, _id_a, _username_a) = register(&app, "dm-a").await;
-    let (_token_b, id_b, username_b) = register(&app, "dm-b").await;
+    let (token_a, id_a, _username_a) = register(&app, "dm-a").await;
+    let (token_b, id_b, username_b) = register(&app, "dm-b").await;
+    befriend(&app, &token_a, &id_a, &token_b, &id_b).await;
 
     let (status, first) = request(
         &app,
@@ -132,6 +154,23 @@ async fn starting_a_dm_with_yourself_is_rejected() {
 }
 
 #[tokio::test]
+async fn starting_a_dm_with_a_non_friend_is_forbidden() {
+    let app = test_app().await;
+    let (token_a, _id_a, _) = register(&app, "dm-nonfriend-a").await;
+    let (_token_b, id_b, _) = register(&app, "dm-nonfriend-b").await;
+
+    let (status, _) = request(
+        &app,
+        Method::POST,
+        "/dms",
+        Some(&token_a),
+        Some(json!({ "user_id": id_b })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+}
+
+#[tokio::test]
 async fn starting_a_dm_with_an_unknown_user_returns_not_found() {
     let app = test_app().await;
     let (token_a, _id_a, _username_a) = register(&app, "dm-unknown").await;
@@ -152,7 +191,9 @@ async fn lists_dm_channels_scoped_to_the_current_user() {
     let app = test_app().await;
     let (token_a, id_a, _) = register(&app, "dm-list-a").await;
     let (token_b, id_b, _) = register(&app, "dm-list-b").await;
-    let (_token_c, id_c, _) = register(&app, "dm-list-c").await;
+    let (token_c, id_c, _) = register(&app, "dm-list-c").await;
+    befriend(&app, &token_a, &id_a, &token_b, &id_b).await;
+    befriend(&app, &token_a, &id_a, &token_c, &id_c).await;
 
     request(
         &app,
@@ -185,9 +226,10 @@ async fn lists_dm_channels_scoped_to_the_current_user() {
 #[tokio::test]
 async fn dm_messages_are_readable_by_participants_only() {
     let app = test_app().await;
-    let (token_a, _id_a, username_a) = register(&app, "dm-msg-a").await;
+    let (token_a, id_a, username_a) = register(&app, "dm-msg-a").await;
     let (token_b, id_b, _) = register(&app, "dm-msg-b").await;
     let (token_c, _id_c, _) = register(&app, "dm-msg-c").await;
+    befriend(&app, &token_a, &id_a, &token_b, &id_b).await;
 
     let (status, dm) = request(
         &app,

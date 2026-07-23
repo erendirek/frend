@@ -13,6 +13,7 @@ beforeEach(() => {
     isGuildSettingsModalOpen: false,
     isChannelSettingsModalOpen: false,
     isStartDmModalOpen: false,
+    isAddFriendModalOpen: false,
     isSidebarOverlayOpen: false,
   });
 });
@@ -92,6 +93,14 @@ describe("useChatUiStore", () => {
 
     useChatUiStore.getState().closeModal();
     expect(useChatUiStore.getState().isStartDmModalOpen).toBe(false);
+  });
+
+  it("opens the addFriend modal", () => {
+    useChatUiStore.getState().openModal("addFriend");
+    expect(useChatUiStore.getState().isAddFriendModalOpen).toBe(true);
+
+    useChatUiStore.getState().closeModal();
+    expect(useChatUiStore.getState().isAddFriendModalOpen).toBe(false);
   });
 
   it("starts with the sidebar overlay closed", () => {

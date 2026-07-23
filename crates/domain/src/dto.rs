@@ -3,8 +3,8 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::entities::{Channel, Guild, GuildMember, Message, User};
-use crate::errors::{AuthError, GuildError};
+use crate::entities::{Channel, Friendship, Guild, GuildMember, Message, User};
+use crate::errors::{AuthError, FriendshipError, GuildError};
 
 fn validate_name(name: &str) -> Result<(), GuildError> {
     let trimmed = name.trim();
@@ -190,6 +190,45 @@ impl DmChannelResponse {
             id: channel.id,
             other_user: UserProfile::from(other_user),
             created_at: channel.created_at,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize, ToSchema)]
+pub struct SendFriendRequestRequest {
+    pub user_id: Uuid,
+}
+
+impl SendFriendRequestRequest {
+    /// Shape validation only (not existence of `user_id`, a storage concern).
+    /// A user cannot send a friend request to themselves.
+    pub fn validate(&self, requester_id: Uuid) -> Result<(), FriendshipError> {
+        if self.user_id == requester_id {
+            return Err(FriendshipError::SelfRequest);
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub struct FriendshipResponse {
+    pub user: UserProfile,
+    pub status: String,
+    pub requested_by_me: bool,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+}
+
+impl FriendshipResponse {
+    /// Builds a response tailored to `viewer_id`'s perspective: `user` is the
+    /// counterpart, `requested_by_me` is relative to the viewer.
+    pub fn new(friendship: &Friendship, viewer_id: Uuid, other_user: &User) -> Self {
+        Self {
+            user: UserProfile::from(other_user),
+            status: friendship.status.clone(),
+            requested_by_me: friendship.requested_by_me(viewer_id),
+            created_at: friendship.created_at,
+            updated_at: friendship.updated_at,
         }
     }
 }

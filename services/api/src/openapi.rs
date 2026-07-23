@@ -26,6 +26,14 @@ use utoipa::{Modify, OpenApi};
         crate::routes::dms::start_dm,
         crate::routes::dms::list_dms,
         crate::routes::users::search_users,
+        crate::routes::users::lookup_user,
+        crate::routes::friends::send_friend_request,
+        crate::routes::friends::list_pending_requests,
+        crate::routes::friends::accept_friend_request,
+        crate::routes::friends::decline_friend_request,
+        crate::routes::friends::list_friends,
+        crate::routes::friends::unfriend,
+        crate::routes::friends::block_user,
     ),
     components(schemas(
         frend_domain::dto::RegisterRequest,
@@ -45,6 +53,8 @@ use utoipa::{Modify, OpenApi};
         frend_domain::dto::MessageResponse,
         frend_domain::dto::StartDmRequest,
         frend_domain::dto::DmChannelResponse,
+        frend_domain::dto::SendFriendRequestRequest,
+        frend_domain::dto::FriendshipResponse,
     )),
     tags(
         (name = "auth", description = "Registration, login, and session management"),
@@ -52,7 +62,8 @@ use utoipa::{Modify, OpenApi};
         (name = "channels", description = "Channel CRUD under a guild"),
         (name = "messages", description = "Message persistence and history under a channel"),
         (name = "dms", description = "One-to-one direct message channels"),
-        (name = "users", description = "User search"),
+        (name = "users", description = "User search and lookup"),
+        (name = "friends", description = "Friend requests and friendships"),
     ),
     modifiers(&SecurityAddon)
 )]

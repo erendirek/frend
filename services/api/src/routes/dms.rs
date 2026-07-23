@@ -8,6 +8,7 @@ use uuid::Uuid;
 
 use crate::error::ApiError;
 use crate::extractors::AuthUser;
+use crate::friend_authz::require_friendship;
 use crate::state::AppState;
 
 /// Resolves the other participant of a DM channel already known to belong to
@@ -37,6 +38,7 @@ async fn resolve_counterpart(
     responses(
         (status = 200, description = "Existing or newly created DM channel", body = DmChannelResponse),
         (status = 400, description = "Cannot start a DM with yourself"),
+        (status = 403, description = "You are not friends with this user"),
         (status = 404, description = "Target user not found"),
     ),
     security(("bearer_auth" = [])),
@@ -53,6 +55,7 @@ pub async fn start_dm(
         .find_by_id(payload.user_id)
         .await?
         .ok_or(AuthError::NotFound)?;
+    require_friendship(&state, auth_user.user_id, payload.user_id).await?;
 
     let channel = state
         .channel_repo
