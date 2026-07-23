@@ -126,12 +126,18 @@ Audit (2026-07-22) of what's missing, to work through over time:
     either; deferred.
 - **Accessibility:** ✅ done via the Radix UI adoption above (focus traps, ESC/click-
   outside, `role="dialog"`/`aria-modal` all come from Radix `Dialog`).
-- **Responsive layout** for narrow viewports — not started yet.
+- **Responsive layout** for narrow viewports: ✅ done — below Tailwind's `md` breakpoint
+  the member panel hides and the guild rail/channel column collapse into a hamburger-
+  toggled drawer over the message area (auto-closes on channel selection); unchanged at
+  `md`+.
 - **Invite UX gap:** ✅ done — guild-ID copy row in `GuildSettingsModal`.
 
 **Direction decided so far:** design-system foundation shipped first (icons + shared
 primitives + tokens + Radix dialogs), then identity, then a guild icon-rail + channel
-column layout, then the chat UX polish above. Responsive layout is next.
+column layout, then chat UX polish, then responsive layout. Everything on the original
+2026-07-22 audit is done except typing/unread indicators (blocked on backend work,
+tracked above) — next work here will come from new backend features needing frontend
+surface, or a fresh audit.
 
 ---
 
