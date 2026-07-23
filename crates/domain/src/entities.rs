@@ -40,12 +40,36 @@ pub struct Guild {
     pub updated_at: DateTime<Utc>,
 }
 
+pub const CHANNEL_KIND_GUILD: &str = "guild";
+pub const CHANNEL_KIND_DM: &str = "dm";
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Channel {
     pub id: Uuid,
-    pub guild_id: Uuid,
-    pub name: String,
+    /// `None` for DM channels — guild channels always have one.
+    pub guild_id: Option<Uuid>,
+    /// `None` for DM channels — guild channels always have one.
+    pub name: Option<String>,
+    pub kind: String,
+    pub dm_user_a: Option<Uuid>,
+    pub dm_user_b: Option<Uuid>,
     pub created_at: DateTime<Utc>,
+}
+
+impl Channel {
+    pub fn is_dm(&self) -> bool {
+        self.kind == CHANNEL_KIND_DM
+    }
+
+    /// The other participant's id, if `user_id` is one of the two DM
+    /// participants. `None` for guild channels or non-participants.
+    pub fn dm_counterpart(&self, user_id: Uuid) -> Option<Uuid> {
+        match (self.dm_user_a, self.dm_user_b) {
+            (Some(a), Some(b)) if a == user_id => Some(b),
+            (Some(a), Some(b)) if b == user_id => Some(a),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

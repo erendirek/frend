@@ -24,7 +24,7 @@ async fn find_channel_in_guild(
         .find_by_id(channel_id)
         .await?
         .ok_or(GuildError::ChannelNotFound)?;
-    if channel.guild_id != guild_id {
+    if channel.guild_id != Some(guild_id) {
         return Err(GuildError::ChannelNotFound);
     }
     Ok(channel)

@@ -49,8 +49,8 @@ async fn creates_and_lists_channels_for_a_guild() {
         .create(guild.id, "general")
         .await
         .expect("create should succeed");
-    assert_eq!(created.name, "general");
-    assert_eq!(created.guild_id, guild.id);
+    assert_eq!(created.name.as_deref(), Some("general"));
+    assert_eq!(created.guild_id, Some(guild.id));
 
     let found = repo
         .find_by_id(created.id)
@@ -82,7 +82,7 @@ async fn updates_channel_name() {
         .update_name(created.id, "new-name")
         .await
         .expect("update should succeed");
-    assert_eq!(updated.name, "new-name");
+    assert_eq!(updated.name.as_deref(), Some("new-name"));
 }
 
 #[tokio::test]
@@ -115,4 +115,69 @@ async fn deletes_a_channel() {
         .await
         .expect("query should succeed");
     assert!(found.is_none());
+}
+
+async fn create_user(pool: &sqlx::PgPool, label: &str) -> Uuid {
+    let suffix = unique_suffix();
+    PgUserRepository::new(pool.clone())
+        .create(
+            &format!("{label}-{suffix}"),
+            &format!("{label}-{suffix}@example.com"),
+            "hashed-password",
+        )
+        .await
+        .expect("user creation should succeed")
+        .id
+}
+
+#[tokio::test]
+async fn find_or_create_dm_is_idempotent_regardless_of_argument_order() {
+    let pool = test_pool().await;
+    let user_a = create_user(&pool, "dm-a").await;
+    let user_b = create_user(&pool, "dm-b").await;
+    let repo = PgChannelRepository::new(pool);
+
+    let first = repo
+        .find_or_create_dm(user_a, user_b)
+        .await
+        .expect("first find_or_create_dm should succeed");
+    assert!(first.is_dm());
+    assert_eq!(first.dm_counterpart(user_a), Some(user_b));
+    assert_eq!(first.dm_counterpart(user_b), Some(user_a));
+
+    let second = repo
+        .find_or_create_dm(user_b, user_a)
+        .await
+        .expect("second find_or_create_dm (reversed order) should succeed");
+    assert_eq!(second.id, first.id);
+}
+
+#[tokio::test]
+async fn lists_dm_channels_scoped_to_participant() {
+    let pool = test_pool().await;
+    let user_a = create_user(&pool, "dm-list-a").await;
+    let user_b = create_user(&pool, "dm-list-b").await;
+    let user_c = create_user(&pool, "dm-list-c").await;
+    let repo = PgChannelRepository::new(pool);
+
+    let ab = repo
+        .find_or_create_dm(user_a, user_b)
+        .await
+        .expect("create dm a-b should succeed");
+    repo.find_or_create_dm(user_b, user_c)
+        .await
+        .expect("create dm b-c should succeed");
+
+    let dms_for_a = repo
+        .list_dms_for_user(user_a)
+        .await
+        .expect("list should succeed");
+    assert_eq!(dms_for_a.len(), 1);
+    assert_eq!(dms_for_a[0].id, ab.id);
+
+    let dms_for_b = repo
+        .list_dms_for_user(user_b)
+        .await
+        .expect("list should succeed");
+    assert_eq!(dms_for_b.len(), 2);
 }

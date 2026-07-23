@@ -24,7 +24,7 @@ impl ChannelRepository for PgChannelRepository {
             r#"
             insert into channels (guild_id, name)
             values ($1, $2)
-            returning id, guild_id, name, created_at
+            returning id, guild_id, name, kind, dm_user_a, dm_user_b, created_at
             "#,
             guild_id,
             name,
@@ -38,7 +38,7 @@ impl ChannelRepository for PgChannelRepository {
         sqlx::query_as!(
             Channel,
             r#"
-            select id, guild_id, name, created_at
+            select id, guild_id, name, kind, dm_user_a, dm_user_b, created_at
             from channels
             where id = $1
             "#,
@@ -53,7 +53,7 @@ impl ChannelRepository for PgChannelRepository {
         sqlx::query_as!(
             Channel,
             r#"
-            select id, guild_id, name, created_at
+            select id, guild_id, name, kind, dm_user_a, dm_user_b, created_at
             from channels
             where guild_id = $1
             order by created_at
@@ -72,7 +72,7 @@ impl ChannelRepository for PgChannelRepository {
             update channels
             set name = $2
             where id = $1
-            returning id, guild_id, name, created_at
+            returning id, guild_id, name, kind, dm_user_a, dm_user_b, created_at
             "#,
             id,
             name,
@@ -89,5 +89,62 @@ impl ChannelRepository for PgChannelRepository {
             .await
             .map_err(|e| map_guild_sqlx_error(e, GuildError::InvalidName))?;
         Ok(())
+    }
+
+    async fn find_or_create_dm(&self, user_a: Uuid, user_b: Uuid) -> Result<Channel, GuildError> {
+        let (lo, hi) = if user_a < user_b {
+            (user_a, user_b)
+        } else {
+            (user_b, user_a)
+        };
+
+        let inserted = sqlx::query_as!(
+            Channel,
+            r#"
+            insert into channels (guild_id, name, kind, dm_user_a, dm_user_b)
+            values (null, null, 'dm', $1, $2)
+            on conflict (dm_user_a, dm_user_b) where kind = 'dm' do nothing
+            returning id, guild_id, name, kind, dm_user_a, dm_user_b, created_at
+            "#,
+            lo,
+            hi,
+        )
+        .fetch_optional(&self.pool)
+        .await
+        .map_err(|e| map_guild_sqlx_error(e, GuildError::InvalidName))?;
+
+        if let Some(channel) = inserted {
+            return Ok(channel);
+        }
+
+        sqlx::query_as!(
+            Channel,
+            r#"
+            select id, guild_id, name, kind, dm_user_a, dm_user_b, created_at
+            from channels
+            where kind = 'dm' and dm_user_a = $1 and dm_user_b = $2
+            "#,
+            lo,
+            hi,
+        )
+        .fetch_one(&self.pool)
+        .await
+        .map_err(|e| map_guild_sqlx_error(e, GuildError::InvalidName))
+    }
+
+    async fn list_dms_for_user(&self, user_id: Uuid) -> Result<Vec<Channel>, GuildError> {
+        sqlx::query_as!(
+            Channel,
+            r#"
+            select id, guild_id, name, kind, dm_user_a, dm_user_b, created_at
+            from channels
+            where kind = 'dm' and (dm_user_a = $1 or dm_user_b = $1)
+            order by created_at desc
+            "#,
+            user_id,
+        )
+        .fetch_all(&self.pool)
+        .await
+        .map_err(|e| map_guild_sqlx_error(e, GuildError::InvalidName))
     }
 }
