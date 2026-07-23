@@ -19,8 +19,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Doc-only PRs (README, docs/**) don't need fmt/clippy/test/e2e to run at all.
+  # We still let the workflow trigger (a path-filtered `on:` would leave required
+  # status checks permanently "expected" and block merging) — instead each heavy
+  # job below is skipped via `if:`. A skipped job reports as passing for required
+  # status checks, so branch protection stays satisfied without doing the work.
+  changes:
+    name: Detect changed paths
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            code:
+              - '**'
+              - '!**/*.md'
+              - '!docs/**'
+
   rust:
     name: Rust (fmt · clippy · test)
+    needs: [changes]
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -76,6 +101,8 @@ jobs:
 
   web:
     name: Web (lint · test · build)
+    needs: [changes]
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -113,7 +140,8 @@ jobs:
   e2e:
     name: E2E (Playwright)
     runs-on: ubuntu-latest
-    needs: [rust, web]
+    needs: [changes, rust, web]
+    if: needs.changes.outputs.code == 'true'
     services:
       postgres:
         image: postgres:16-alpine

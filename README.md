@@ -33,10 +33,12 @@ Requirements: Rust (stable), Node ≥ 20 + pnpm, Docker, [`just`](https://github
 ```bash
 cp .env.example .env      # environment variables
 just up                   # start Postgres (Docker Compose)
-# From Phase 0 onward:
-# just migrate            # DB schema
-# just dev                # backend + web
+just migrate              # apply DB schema
+just dev                  # backend + web, together
 ```
+
+Backend on `http://localhost:8080`, web client on Vite's dev server (see `just dev` output).
+Register an account, create a guild, and start chatting.
 
 ## Development
 
@@ -48,4 +50,6 @@ Contribution guidelines: [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Status
 
-🚧 Before Phase 0 (Foundation/Scaffold) — planning layer is ready, MVP starting.
+✅ MVP done (Phases 0–4): auth, guilds/channels, real-time messaging, web client.
+✅ Phase 4.5 (guild/channel management UI) and Phase 4.6 (frontend design polish) done.
+🚧 Starting Phase 5 — DMs & presence. See [`docs/ROADMAP.md`](docs/ROADMAP.md) for details.
