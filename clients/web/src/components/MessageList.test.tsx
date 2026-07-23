@@ -136,4 +136,34 @@ describe("MessageList", () => {
 
     expect(fetchNextPage).not.toHaveBeenCalled();
   });
+
+  it("shows a day divider above the first message", () => {
+    mockUseMessages();
+
+    renderMessageList();
+
+    expect(screen.getAllByTestId("date-divider")).toHaveLength(1);
+  });
+
+  it("shows a Today divider for messages sent today", () => {
+    const now = new Date().toISOString();
+    mockUseMessages({
+      data: {
+        pages: [[{ ...newestPage[0], created_at: now }]],
+        pageParams: [undefined],
+      },
+    });
+
+    renderMessageList();
+
+    expect(screen.getByText("Today")).toBeInTheDocument();
+  });
+
+  it("groups consecutive same-author messages, hiding the repeated author name", () => {
+    mockUseMessages();
+
+    renderMessageList();
+
+    expect(screen.getAllByText("alice")).toHaveLength(1);
+  });
 });

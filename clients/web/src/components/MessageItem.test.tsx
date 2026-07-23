@@ -10,11 +10,14 @@ vi.mock("../lib/apiClient", () => ({
   apiClient: { GET: vi.fn() },
 }));
 
-function renderMessageItem(message: Parameters<typeof MessageItem>[0]["message"]) {
+function renderMessageItem(
+  message: Parameters<typeof MessageItem>[0]["message"],
+  isGroupStart = true,
+) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={queryClient}>
-      <MessageItem message={message} />
+      <MessageItem message={message} isGroupStart={isGroupStart} />
     </QueryClientProvider>,
   );
 }
@@ -54,5 +57,22 @@ describe("MessageItem", () => {
     });
 
     expect(await screen.findByText("bob")).toBeInTheDocument();
+  });
+
+  it("hides the avatar, author, and time when it's not a group start", async () => {
+    renderMessageItem(
+      {
+        id: "msg-3",
+        channel_id: "channel-1",
+        user_id: "user-2",
+        username: "bob",
+        content: "still typing",
+        created_at: "2026-01-01T00:00:02Z",
+      },
+      false,
+    );
+
+    expect(await screen.findByText("still typing")).toBeInTheDocument();
+    expect(screen.queryByText("bob")).not.toBeInTheDocument();
   });
 });

@@ -8,13 +8,25 @@ function formatTime(iso: string) {
 
 interface MessageItemProps {
   message: Message;
+  isGroupStart: boolean;
 }
 
-export default function MessageItem({ message }: MessageItemProps) {
+export default function MessageItem({ message, isGroupStart }: MessageItemProps) {
   const { data: me } = useMe();
   const isOwn = message.user_id === me?.id;
   const isPending = message.id.startsWith("optimistic-");
   const author = isOwn ? "You" : message.username;
+
+  if (!isGroupStart) {
+    return (
+      <div className={`group flex gap-3 px-4 ${isPending ? "opacity-60" : ""}`}>
+        <span className="flex w-9 shrink-0 items-center justify-center text-[10px] text-text-faint opacity-0 group-hover:opacity-100">
+          {formatTime(message.created_at)}
+        </span>
+        <p className="min-w-0 flex-1 text-sm break-words text-text-primary">{message.content}</p>
+      </div>
+    );
+  }
 
   return (
     <div className={`flex gap-3 px-4 py-1 ${isPending ? "opacity-60" : ""}`}>
