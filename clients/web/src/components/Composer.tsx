@@ -2,6 +2,7 @@ import type { FormEvent, KeyboardEvent } from "react";
 
 import { useSendMessage } from "../lib/useSendMessage";
 import { useChatUiStore } from "../store/chatUiStore";
+import Button from "./Button";
 
 interface ComposerProps {
   channelId: string;
@@ -35,7 +36,7 @@ export default function Composer({ channelId }: ComposerProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex gap-2 border-t border-neutral-800 p-3">
+    <form onSubmit={handleSubmit} className="flex gap-2 border-t border-border-subtle p-3">
       <label htmlFor="composer-input" className="sr-only">
         Message
       </label>
@@ -46,17 +47,13 @@ export default function Composer({ channelId }: ComposerProps) {
         onKeyDown={handleKeyDown}
         placeholder="Message…"
         rows={1}
-        className="flex-1 resize-none rounded bg-neutral-800 px-3 py-2 text-sm text-neutral-100 outline-none placeholder:text-neutral-500"
+        className="flex-1 resize-none rounded bg-surface-raised px-3 py-2 text-sm text-text-primary outline-none placeholder:text-text-faint"
       />
-      <button
-        type="submit"
-        disabled={draft.trim().length === 0}
-        className="rounded bg-indigo-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-      >
+      <Button type="submit" disabled={draft.trim().length === 0}>
         Send
-      </button>
+      </Button>
       {sendMessage.isError && (
-        <p role="alert" className="self-center text-xs text-red-400">
+        <p role="alert" className="self-center text-xs text-danger-text">
           Failed to send — try again.
         </p>
       )}

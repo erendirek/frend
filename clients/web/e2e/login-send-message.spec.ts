@@ -32,7 +32,7 @@ test("login, send a message, and see it appear", async ({ page, request }) => {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Log in" }).click();
-  await expect(page).toHaveURL(/\/me$/);
+  await expect(page).toHaveURL(/\/app$/);
 
   await page.goto(`/app/${guild.id}/${channel.id}`);
   await expect(page.getByText("general", { exact: false })).toBeVisible();

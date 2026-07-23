@@ -59,7 +59,7 @@ describe("RegisterPage", () => {
         password: "hunter22properpassword",
       },
     });
-    expect(mockNavigate).toHaveBeenCalledWith("/me");
+    expect(mockNavigate).toHaveBeenCalledWith("/app");
   });
 
   it("shows an error message when registration fails", async () => {

@@ -9,11 +9,11 @@ const LABELS: Record<GatewayStatus, string> = {
 };
 
 const DOT_COLORS: Record<GatewayStatus, string> = {
-  idle: "bg-neutral-500",
-  connecting: "bg-yellow-500",
-  open: "bg-green-500",
-  reconnecting: "bg-yellow-500",
-  closed: "bg-red-500",
+  idle: "bg-status-idle",
+  connecting: "bg-status-connecting",
+  open: "bg-status-online",
+  reconnecting: "bg-status-connecting",
+  closed: "bg-status-offline",
 };
 
 interface ConnectionStatusProps {
@@ -22,7 +22,7 @@ interface ConnectionStatusProps {
 
 export default function ConnectionStatus({ status }: ConnectionStatusProps) {
   return (
-    <span className="flex items-center gap-1.5 text-xs text-neutral-400">
+    <span className="flex items-center gap-1.5 text-xs text-text-muted">
       <span aria-hidden className={`h-2 w-2 rounded-full ${DOT_COLORS[status]}`} />
       {LABELS[status]}
     </span>

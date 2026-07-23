@@ -12,6 +12,7 @@ beforeEach(() => {
     isJoinGuildModalOpen: false,
     isGuildSettingsModalOpen: false,
     isChannelSettingsModalOpen: false,
+    isSidebarOverlayOpen: false,
   });
 });
 
@@ -82,5 +83,38 @@ describe("useChatUiStore", () => {
     useChatUiStore.getState().openModal("channelSettings");
     expect(useChatUiStore.getState().isGuildSettingsModalOpen).toBe(false);
     expect(useChatUiStore.getState().isChannelSettingsModalOpen).toBe(true);
+  });
+
+  it("starts with the sidebar overlay closed", () => {
+    expect(useChatUiStore.getState().isSidebarOverlayOpen).toBe(false);
+  });
+
+  it("openSidebarOverlay/closeSidebarOverlay/toggleSidebarOverlay control the drawer", () => {
+    useChatUiStore.getState().openSidebarOverlay();
+    expect(useChatUiStore.getState().isSidebarOverlayOpen).toBe(true);
+
+    useChatUiStore.getState().closeSidebarOverlay();
+    expect(useChatUiStore.getState().isSidebarOverlayOpen).toBe(false);
+
+    useChatUiStore.getState().toggleSidebarOverlay();
+    expect(useChatUiStore.getState().isSidebarOverlayOpen).toBe(true);
+    useChatUiStore.getState().toggleSidebarOverlay();
+    expect(useChatUiStore.getState().isSidebarOverlayOpen).toBe(false);
+  });
+
+  it("selectChannel closes the sidebar overlay when picking a real channel", () => {
+    useChatUiStore.getState().openSidebarOverlay();
+
+    useChatUiStore.getState().selectChannel("channel-1");
+
+    expect(useChatUiStore.getState().isSidebarOverlayOpen).toBe(false);
+  });
+
+  it("selectChannel(null) does not close the sidebar overlay", () => {
+    useChatUiStore.getState().openSidebarOverlay();
+
+    useChatUiStore.getState().selectChannel(null);
+
+    expect(useChatUiStore.getState().isSidebarOverlayOpen).toBe(true);
   });
 });

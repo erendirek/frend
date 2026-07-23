@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
 
+import Avatar from "../components/Avatar";
+import Button from "../components/Button";
 import { apiClient } from "../lib/apiClient";
 import { useMe } from "../lib/useMe";
 import { useAuthStore } from "../store/authStore";
@@ -46,46 +48,40 @@ export default function MePage() {
   };
 
   if (isPending) {
-    return <p className="text-sm text-neutral-400">Loading profile…</p>;
+    return <p className="text-sm text-text-muted">Loading profile…</p>;
   }
 
   if (isError || !user) {
     return (
-      <p role="alert" className="text-sm text-red-400">
+      <p role="alert" className="text-sm text-danger-text">
         Failed to load your profile.
       </p>
     );
   }
 
   return (
-    <section className="flex flex-col gap-4 rounded-lg border border-neutral-800 bg-neutral-950 p-6">
-      <div>
-        <h2 className="text-xl font-semibold text-neutral-100">Welcome, {user.username}</h2>
-        <p className="text-sm text-neutral-400">{user.email}</p>
+    <section className="flex flex-col gap-4 rounded-lg border border-border-subtle bg-surface-sunken p-6">
+      <div className="flex items-center gap-3">
+        <Avatar seed={user.username} size={48} />
+        <div>
+          <h2 className="text-xl font-semibold text-text-primary">Welcome, {user.username}</h2>
+          <p className="text-sm text-text-muted">{user.email}</p>
+        </div>
       </div>
       <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={() => refreshMutation.mutate()}
-          disabled={refreshMutation.isPending}
-          className="rounded bg-neutral-800 px-4 py-2 text-sm font-medium text-neutral-100 disabled:opacity-50"
-        >
+        <Button onClick={() => refreshMutation.mutate()} disabled={refreshMutation.isPending}>
           Refresh session
-        </button>
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="rounded bg-red-600/80 px-4 py-2 text-sm font-medium text-white hover:bg-red-600"
-        >
+        </Button>
+        <Button variant="destructive" onClick={handleLogout}>
           Log out
-        </button>
+        </Button>
       </div>
       {refreshMutation.isError && (
-        <p role="alert" className="text-sm text-red-400">
+        <p role="alert" className="text-sm text-danger-text">
           {refreshMutation.error.message}
         </p>
       )}
-      <Link to="/app" className="text-sm text-indigo-400 underline">
+      <Link to="/app" className="text-sm text-accent underline">
         Go to chat
       </Link>
     </section>

@@ -5,7 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useAuthStore } from "../store/authStore";
 import { useChatUiStore } from "../store/chatUiStore";
+import { toast } from "./toast";
 import { useGatewayConnection } from "./useGatewayConnection";
+
+vi.mock("./toast", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 class FakeWebSocket {
   static instances: FakeWebSocket[] = [];
@@ -135,6 +138,21 @@ describe("useGatewayConnection", () => {
       op: "SUBSCRIBE",
       d: { channel_id: "channel-2" },
     });
+  });
+
+  it("toasts and clears tokens when an auth ERROR arrives before READY", async () => {
+    useAuthStore.setState({ accessToken: "bad-token", refreshToken: "refresh-1" });
+
+    renderHook(() => useGatewayConnection(), { wrapper });
+    await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
+
+    act(() => {
+      lastSocket().triggerOpen();
+      lastSocket().triggerMessage({ op: "ERROR", d: { message: "invalid or expired token" } });
+    });
+
+    expect(toast.error).toHaveBeenCalledWith("Session expired — please log in again.");
+    expect(useAuthStore.getState().accessToken).toBeNull();
   });
 
   it("disconnects the socket when the component unmounts", async () => {

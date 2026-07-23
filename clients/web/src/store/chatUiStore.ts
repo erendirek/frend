@@ -16,6 +16,7 @@ interface ChatUiState {
   isJoinGuildModalOpen: boolean;
   isGuildSettingsModalOpen: boolean;
   isChannelSettingsModalOpen: boolean;
+  isSidebarOverlayOpen: boolean;
 
   selectGuild: (guildId: string | null) => void;
   selectChannel: (channelId: string | null) => void;
@@ -23,6 +24,9 @@ interface ChatUiState {
   clearDraft: (channelId: string) => void;
   openModal: (modal: ModalName) => void;
   closeModal: () => void;
+  openSidebarOverlay: () => void;
+  closeSidebarOverlay: () => void;
+  toggleSidebarOverlay: () => void;
 }
 
 // Pure UI state per ADR 0004 — only ids and text, never the fetched
@@ -49,11 +53,19 @@ export const useChatUiStore = create<ChatUiState>()((set) => ({
   selectedGuildId: null,
   selectedChannelId: null,
   drafts: {},
+  isSidebarOverlayOpen: false,
   ...closedModals,
 
   selectGuild: (guildId) =>
     set({ selectedGuildId: guildId, selectedChannelId: null }),
-  selectChannel: (channelId) => set({ selectedChannelId: channelId }),
+  // selectChannel(null) happens on every route sync (e.g. landing on a guild
+  // with no channel chosen yet) and must not close the mobile drawer before
+  // the user has had a chance to pick a channel from it.
+  selectChannel: (channelId) =>
+    set((state) => ({
+      selectedChannelId: channelId,
+      isSidebarOverlayOpen: channelId !== null ? false : state.isSidebarOverlayOpen,
+    })),
   setDraft: (channelId, text) =>
     set((state) => ({ drafts: { ...state.drafts, [channelId]: text } })),
   clearDraft: (channelId) =>
@@ -64,4 +76,7 @@ export const useChatUiStore = create<ChatUiState>()((set) => ({
     }),
   openModal: (modal) => set({ ...closedModals, [modalFlagByName[modal]]: true }),
   closeModal: () => set(closedModals),
+  openSidebarOverlay: () => set({ isSidebarOverlayOpen: true }),
+  closeSidebarOverlay: () => set({ isSidebarOverlayOpen: false }),
+  toggleSidebarOverlay: () => set((state) => ({ isSidebarOverlayOpen: !state.isSidebarOverlayOpen })),
 }));

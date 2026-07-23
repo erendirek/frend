@@ -1,11 +1,33 @@
+import { useChatUiStore } from "../store/chatUiStore";
 import ChannelList from "./ChannelList";
 import GuildList from "./GuildList";
 
 export default function Sidebar() {
+  const isOverlayOpen = useChatUiStore((state) => state.isSidebarOverlayOpen);
+  const closeSidebarOverlay = useChatUiStore((state) => state.closeSidebarOverlay);
+
   return (
-    <aside className="flex w-64 shrink-0 flex-col gap-4 overflow-y-auto border-r border-neutral-800 bg-neutral-950 p-3">
-      <GuildList />
-      <ChannelList />
-    </aside>
+    <>
+      {isOverlayOpen && (
+        <div
+          data-testid="sidebar-overlay-backdrop"
+          aria-hidden
+          onClick={closeSidebarOverlay}
+          className="absolute inset-0 z-30 bg-overlay md:hidden"
+        />
+      )}
+      <aside
+        className={`shrink-0 bg-surface-sunken md:static md:flex ${
+          isOverlayOpen ? "flex absolute inset-y-0 left-0 z-40" : "hidden"
+        }`}
+      >
+        <div className="flex w-[72px] shrink-0 flex-col overflow-y-auto border-r border-border-subtle">
+          <GuildList />
+        </div>
+        <div className="flex w-56 shrink-0 flex-col overflow-y-auto border-r border-border-subtle p-3">
+          <ChannelList />
+        </div>
+      </aside>
+    </>
   );
 }

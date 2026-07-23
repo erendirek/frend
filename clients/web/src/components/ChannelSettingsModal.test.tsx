@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { toast } from "../lib/toast";
 import { useChannels } from "../lib/useChannels";
 import { useDeleteChannel } from "../lib/useDeleteChannel";
 import { useGuilds } from "../lib/useGuilds";
@@ -15,6 +16,7 @@ vi.mock("../lib/useGuilds", () => ({ useGuilds: vi.fn() }));
 vi.mock("../lib/useChannels", () => ({ useChannels: vi.fn() }));
 vi.mock("../lib/useUpdateChannel", () => ({ useUpdateChannel: vi.fn() }));
 vi.mock("../lib/useDeleteChannel", () => ({ useDeleteChannel: vi.fn() }));
+vi.mock("../lib/toast", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const guild = {
   id: "guild-1",
@@ -42,6 +44,7 @@ beforeEach(() => {
     isJoinGuildModalOpen: false,
     isGuildSettingsModalOpen: false,
     isChannelSettingsModalOpen: true,
+    isSidebarOverlayOpen: false,
   });
   vi.mocked(useGuilds).mockReturnValue({ data: [guild] } as never);
   vi.mocked(useChannels).mockReturnValue({ data: [channel] } as never);
@@ -89,7 +92,8 @@ describe("ChannelSettingsModal", () => {
     await user.type(input, "renamed");
     await user.click(screen.getByRole("button", { name: "Rename" }));
 
-    expect(mutate).toHaveBeenCalledWith("renamed");
+    expect(mutate).toHaveBeenCalledWith("renamed", expect.anything());
+    expect(toast.success).toHaveBeenCalledWith("Channel renamed");
   });
 
   it("deletes the channel after confirming", async () => {
@@ -102,5 +106,6 @@ describe("ChannelSettingsModal", () => {
     await user.click(screen.getByRole("button", { name: "Delete channel" }));
 
     expect(mutate).toHaveBeenCalled();
+    expect(toast.success).toHaveBeenCalledWith("Channel deleted");
   });
 });

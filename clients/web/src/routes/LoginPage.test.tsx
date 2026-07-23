@@ -54,7 +54,7 @@ describe("LoginPage", () => {
     expect(apiClient.POST).toHaveBeenCalledWith("/auth/login", {
       body: { email: "alice@example.com", password: "hunter22properpassword" },
     });
-    expect(mockNavigate).toHaveBeenCalledWith("/me");
+    expect(mockNavigate).toHaveBeenCalledWith("/app");
   });
 
   it("shows an error message on invalid credentials", async () => {

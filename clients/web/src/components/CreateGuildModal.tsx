@@ -52,7 +52,7 @@ export default function CreateGuildModal() {
           </Button>
         </div>
         {createGuild.isError && (
-          <p role="alert" className="text-xs text-red-400">
+          <p role="alert" className="text-xs text-danger-text">
             Failed to create guild.
           </p>
         )}

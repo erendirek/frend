@@ -1,7 +1,9 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useMemo, useRef } from "react";
 
+import { buildMessageRows } from "../lib/groupMessages";
 import { useMessages } from "../lib/useMessages";
+import DateDivider from "./DateDivider";
 import MessageItem from "./MessageItem";
 
 const NEAR_BOTTOM_THRESHOLD_PX = 150;
@@ -28,8 +30,10 @@ export default function MessageList({ channelId }: MessageListProps) {
     return [...flat].reverse();
   }, [data]);
 
+  const rows = useMemo(() => buildMessageRows(messages), [messages]);
+
   const virtualizer = useVirtualizer({
-    count: messages.length,
+    count: rows.length,
     getScrollElement: () => parentRef.current,
     estimateSize: () => 56,
     overscan: 8,
@@ -42,13 +46,13 @@ export default function MessageList({ channelId }: MessageListProps) {
       return;
     }
     const el = parentRef.current;
-    if (!el || messages.length === 0) {
+    if (!el || rows.length === 0) {
       return;
     }
     const isNearBottom =
       el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM_THRESHOLD_PX;
     if (isNearBottom) {
-      virtualizer.scrollToIndex(messages.length - 1, { align: "end" });
+      virtualizer.scrollToIndex(rows.length - 1, { align: "end" });
     }
     // Only re-anchor when the newest message changes, not on every re-render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -76,10 +80,10 @@ export default function MessageList({ channelId }: MessageListProps) {
   };
 
   if (isPending) {
-    return <p className="p-4 text-sm text-neutral-500">Loading messages…</p>;
+    return <p className="p-4 text-sm text-text-faint">Loading messages…</p>;
   }
   if (isError) {
-    return <p className="p-4 text-sm text-red-400">Failed to load messages.</p>;
+    return <p className="p-4 text-sm text-danger-text">Failed to load messages.</p>;
   }
 
   return (
@@ -91,10 +95,10 @@ export default function MessageList({ channelId }: MessageListProps) {
     >
       <div style={{ height: virtualizer.getTotalSize(), position: "relative" }}>
         {virtualizer.getVirtualItems().map((virtualItem) => {
-          const message = messages[virtualItem.index];
+          const row = rows[virtualItem.index];
           return (
             <div
-              key={message.id}
+              key={row.key}
               data-index={virtualItem.index}
               ref={virtualizer.measureElement}
               style={{
@@ -105,7 +109,11 @@ export default function MessageList({ channelId }: MessageListProps) {
                 transform: `translateY(${virtualItem.start}px)`,
               }}
             >
-              <MessageItem message={message} />
+              {row.type === "divider" ? (
+                <DateDivider label={row.label} />
+              ) : (
+                <MessageItem message={row.message} isGroupStart={row.isGroupStart} />
+              )}
             </div>
           );
         })}

@@ -112,6 +112,49 @@ describe("Gateway", () => {
     ]);
   });
 
+  it("replaces a matching optimistic placeholder instead of duplicating it", () => {
+    // Covers the race where the gateway's own broadcast of a just-sent
+    // message arrives before useSendMessage's onSuccess has reconciled the
+    // optimistic placeholder — without this, both would render at once.
+    const queryClient = new QueryClient();
+    const key = ["channels", "channel-1", "messages"];
+    const optimistic = {
+      id: "optimistic-abc",
+      channel_id: "channel-1",
+      user_id: "user-1",
+      content: "hello",
+      created_at: "t-optimistic",
+    };
+    queryClient.setQueryData(key, { pages: [[optimistic]], pageParams: [undefined] });
+
+    const gateway = new Gateway(queryClient, "ws://localhost/gateway", vi.fn());
+    gateway.connect("token-1");
+    lastSocket().triggerOpen();
+    lastSocket().triggerMessage({
+      op: "MESSAGE_CREATE",
+      d: {
+        message: {
+          id: "msg-real",
+          channel_id: "channel-1",
+          user_id: "user-1",
+          content: "hello",
+          created_at: "t-real",
+        },
+      },
+    });
+
+    const data = queryClient.getQueryData<{ pages: unknown[][] }>(key);
+    expect(data?.pages[0]).toEqual([
+      {
+        id: "msg-real",
+        channel_id: "channel-1",
+        user_id: "user-1",
+        content: "hello",
+        created_at: "t-real",
+      },
+    ]);
+  });
+
   it("does not duplicate a message that is already present in the cache", () => {
     const queryClient = new QueryClient();
     const key = ["channels", "channel-1", "messages"];

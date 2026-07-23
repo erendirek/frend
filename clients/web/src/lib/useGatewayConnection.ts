@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAuthStore } from "../store/authStore";
 import { useChatUiStore } from "../store/chatUiStore";
 import { Gateway, type GatewayStatus } from "./gateway";
+import { toast } from "./toast";
 
 const WS_URL = import.meta.env.VITE_WS_URL ?? "ws://localhost:8080/gateway";
 
@@ -23,7 +24,10 @@ export function useGatewayConnection() {
       return;
     }
 
-    const gateway = new Gateway(queryClient, WS_URL, clearTokens);
+    const gateway = new Gateway(queryClient, WS_URL, () => {
+      toast.error("Session expired — please log in again.");
+      clearTokens();
+    });
     gatewayRef.current = gateway;
     const unsubscribe = gateway.onStatusChange(setStatus);
     gateway.connect(accessToken);

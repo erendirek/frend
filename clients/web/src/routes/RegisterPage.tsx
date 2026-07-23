@@ -2,6 +2,8 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
+import Button from "../components/Button";
+import Input from "../components/Input";
 import { apiClient } from "../lib/apiClient";
 import { useAuthStore } from "../store/authStore";
 
@@ -24,7 +26,7 @@ export default function RegisterPage() {
     },
     onSuccess: (tokens) => {
       setTokens({ accessToken: tokens.access_token, refreshToken: tokens.refresh_token });
-      navigate("/me");
+      navigate("/app");
     },
   });
 
@@ -34,62 +36,55 @@ export default function RegisterPage() {
         event.preventDefault();
         mutation.mutate();
       }}
-      className="flex flex-col gap-4 rounded-lg border border-neutral-800 bg-neutral-950 p-6"
+      className="flex flex-col gap-4 rounded-lg border border-border-subtle bg-surface-sunken p-6"
     >
-      <h2 className="text-xl font-semibold text-neutral-100">Register</h2>
+      <h2 className="text-xl font-semibold text-text-primary">Register</h2>
       <div className="flex flex-col gap-1">
-        <label htmlFor="register-username" className="text-sm text-neutral-400">
+        <label htmlFor="register-username" className="text-sm text-text-muted">
           Username
         </label>
-        <input
+        <Input
           id="register-username"
           value={username}
           onChange={(event) => setUsername(event.target.value)}
           required
-          className="rounded bg-neutral-800 px-3 py-2 text-sm text-neutral-100 outline-none"
         />
       </div>
       <div className="flex flex-col gap-1">
-        <label htmlFor="register-email" className="text-sm text-neutral-400">
+        <label htmlFor="register-email" className="text-sm text-text-muted">
           Email
         </label>
-        <input
+        <Input
           id="register-email"
           type="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           required
-          className="rounded bg-neutral-800 px-3 py-2 text-sm text-neutral-100 outline-none"
         />
       </div>
       <div className="flex flex-col gap-1">
-        <label htmlFor="register-password" className="text-sm text-neutral-400">
+        <label htmlFor="register-password" className="text-sm text-text-muted">
           Password
         </label>
-        <input
+        <Input
           id="register-password"
           type="password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           required
-          className="rounded bg-neutral-800 px-3 py-2 text-sm text-neutral-100 outline-none"
         />
       </div>
-      <button
-        type="submit"
-        disabled={mutation.isPending}
-        className="rounded bg-indigo-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-      >
+      <Button type="submit" disabled={mutation.isPending}>
         Create account
-      </button>
+      </Button>
       {mutation.isError && (
-        <p role="alert" className="text-sm text-red-400">
+        <p role="alert" className="text-sm text-danger-text">
           {mutation.error.message}
         </p>
       )}
-      <p className="text-sm text-neutral-400">
+      <p className="text-sm text-text-muted">
         Already have an account?{" "}
-        <Link to="/login" className="text-indigo-400 underline">
+        <Link to="/login" className="text-accent underline">
           Log in
         </Link>
       </p>

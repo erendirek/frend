@@ -56,6 +56,7 @@ beforeEach(() => {
     isJoinGuildModalOpen: false,
     isGuildSettingsModalOpen: false,
     isChannelSettingsModalOpen: false,
+    isSidebarOverlayOpen: false,
   });
 });
 
@@ -121,5 +122,35 @@ describe("ChannelList", () => {
     await user.click(await screen.findByRole("button", { name: "Channel settings" }));
 
     expect(useChatUiStore.getState().isChannelSettingsModalOpen).toBe(true);
+  });
+
+  it("shows the selected guild's name in the header", async () => {
+    useChatUiStore.setState({ selectedGuildId: "guild-1" });
+    mockRoutedGet();
+
+    renderChannelList();
+
+    expect(await screen.findByText("Guild One")).toBeInTheDocument();
+  });
+
+  it("shows a guild-settings affordance for the selected guild", async () => {
+    useChatUiStore.setState({ selectedGuildId: "guild-1" });
+    mockRoutedGet();
+
+    renderChannelList();
+
+    expect(await screen.findByRole("button", { name: "Guild settings" })).toBeInTheDocument();
+  });
+
+  it("opens the guild-settings modal when the guild-settings button is clicked", async () => {
+    useChatUiStore.setState({ selectedGuildId: "guild-1" });
+    mockRoutedGet();
+    const user = userEvent.setup();
+
+    renderChannelList();
+
+    await user.click(await screen.findByRole("button", { name: "Guild settings" }));
+
+    expect(useChatUiStore.getState().isGuildSettingsModalOpen).toBe(true);
   });
 });

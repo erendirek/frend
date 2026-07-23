@@ -2,6 +2,8 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
+import Button from "../components/Button";
+import Input from "../components/Input";
 import { apiClient } from "../lib/apiClient";
 import { useAuthStore } from "../store/authStore";
 
@@ -23,7 +25,7 @@ export default function LoginPage() {
     },
     onSuccess: (tokens) => {
       setTokens({ accessToken: tokens.access_token, refreshToken: tokens.refresh_token });
-      navigate("/me");
+      navigate("/app");
     },
   });
 
@@ -33,50 +35,44 @@ export default function LoginPage() {
         event.preventDefault();
         mutation.mutate();
       }}
-      className="flex flex-col gap-4 rounded-lg border border-neutral-800 bg-neutral-950 p-6"
+      className="flex flex-col gap-4 rounded-lg border border-border-subtle bg-surface-sunken p-6"
     >
-      <h2 className="text-xl font-semibold text-neutral-100">Log in</h2>
+      <h2 className="text-xl font-semibold text-text-primary">Log in</h2>
       <div className="flex flex-col gap-1">
-        <label htmlFor="login-email" className="text-sm text-neutral-400">
+        <label htmlFor="login-email" className="text-sm text-text-muted">
           Email
         </label>
-        <input
+        <Input
           id="login-email"
           type="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           required
-          className="rounded bg-neutral-800 px-3 py-2 text-sm text-neutral-100 outline-none"
         />
       </div>
       <div className="flex flex-col gap-1">
-        <label htmlFor="login-password" className="text-sm text-neutral-400">
+        <label htmlFor="login-password" className="text-sm text-text-muted">
           Password
         </label>
-        <input
+        <Input
           id="login-password"
           type="password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           required
-          className="rounded bg-neutral-800 px-3 py-2 text-sm text-neutral-100 outline-none"
         />
       </div>
-      <button
-        type="submit"
-        disabled={mutation.isPending}
-        className="rounded bg-indigo-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-      >
+      <Button type="submit" disabled={mutation.isPending}>
         Log in
-      </button>
+      </Button>
       {mutation.isError && (
-        <p role="alert" className="text-sm text-red-400">
+        <p role="alert" className="text-sm text-danger-text">
           {mutation.error.message}
         </p>
       )}
-      <p className="text-sm text-neutral-400">
+      <p className="text-sm text-text-muted">
         Need an account?{" "}
-        <Link to="/register" className="text-indigo-400 underline">
+        <Link to="/register" className="text-accent underline">
           Register
         </Link>
       </p>

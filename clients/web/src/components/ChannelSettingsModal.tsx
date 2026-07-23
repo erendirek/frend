@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 
+import { toast } from "../lib/toast";
 import { useChannels } from "../lib/useChannels";
 import { useDeleteChannel } from "../lib/useDeleteChannel";
 import { useGuilds } from "../lib/useGuilds";
@@ -47,12 +48,15 @@ export default function ChannelSettingsModal() {
     if (!trimmed || trimmed === channel.name) {
       return;
     }
-    updateChannel.mutate(trimmed);
+    updateChannel.mutate(trimmed, {
+      onSuccess: () => toast.success("Channel renamed"),
+    });
   };
 
   const handleDelete = () => {
     deleteChannel.mutate(undefined, {
       onSuccess: () => {
+        toast.success("Channel deleted");
         closeModal();
         selectChannel(null);
       },
@@ -78,16 +82,16 @@ export default function ChannelSettingsModal() {
           Rename
         </Button>
         {updateChannel.isError && (
-          <p role="alert" className="text-xs text-red-400">
+          <p role="alert" className="text-xs text-danger-text">
             Failed to rename channel.
           </p>
         )}
       </form>
 
-      <div className="flex flex-col gap-2 border-t border-neutral-800 pt-3">
+      <div className="flex flex-col gap-2 border-t border-border-subtle pt-3">
         {confirmingDelete ? (
           <>
-            <p className="text-xs text-red-400">Delete #{channel.name}? This cannot be undone.</p>
+            <p className="text-xs text-danger-text">Delete #{channel.name}? This cannot be undone.</p>
             <div className="flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setConfirmingDelete(false)}>
                 Cancel
@@ -111,7 +115,7 @@ export default function ChannelSettingsModal() {
           </Button>
         )}
         {deleteChannel.isError && (
-          <p role="alert" className="text-xs text-red-400">
+          <p role="alert" className="text-xs text-danger-text">
             Failed to delete channel.
           </p>
         )}
