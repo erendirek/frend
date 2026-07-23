@@ -24,7 +24,7 @@ export default function MemberListPanel({ guildId, channelId }: MemberListPanelP
             key={member.user_id}
             className="flex items-center justify-between gap-2 truncate rounded px-2 py-1.5 text-sm text-text-muted"
           >
-            <span className="flex min-w-0 items-center gap-2 truncate">
+            <span className="flex min-w-0 items-center gap-2">
               <span className="relative shrink-0">
                 <Avatar seed={member.username} size={20} />
                 {presentUserIds?.includes(member.user_id) && (
