@@ -25,6 +25,26 @@ pub enum AuthError {
 }
 
 #[derive(Debug, Error, PartialEq, Eq)]
+pub enum FriendshipError {
+    #[error("you cannot send a friend request to yourself")]
+    SelfRequest,
+    #[error("you are already friends with this user")]
+    AlreadyFriends,
+    #[error("a friend request is already pending")]
+    RequestAlreadyPending,
+    #[error("you cannot send a friend request to this user")]
+    Blocked,
+    #[error("friend request not found")]
+    NotFound,
+    #[error("you are not friends with this user")]
+    NotFriends,
+    #[error("you cannot accept your own friend request")]
+    CannotAcceptOwnRequest,
+    #[error("storage error: {0}")]
+    Storage(String),
+}
+
+#[derive(Debug, Error, PartialEq, Eq)]
 pub enum GuildError {
     #[error("name must be between 1 and 100 characters")]
     InvalidName,

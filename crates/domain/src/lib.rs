@@ -15,9 +15,9 @@ pub use ports::*;
 mod tests {
     use super::dto::{
         CreateChannelRequest, CreateGuildRequest, CreateMessageRequest, RegisterRequest,
-        StartDmRequest,
+        SendFriendRequestRequest, StartDmRequest,
     };
-    use super::errors::{AuthError, GuildError};
+    use super::errors::{AuthError, FriendshipError, GuildError};
     use uuid::Uuid;
 
     fn valid_request() -> RegisterRequest {
@@ -138,5 +138,21 @@ mod tests {
         let requester = Uuid::new_v4();
         let req = StartDmRequest { user_id: requester };
         assert_eq!(req.validate(requester), Err(GuildError::InvalidDmTarget));
+    }
+
+    #[test]
+    fn accepts_friend_request_to_other_user() {
+        let requester = Uuid::new_v4();
+        let req = SendFriendRequestRequest {
+            user_id: Uuid::new_v4(),
+        };
+        assert!(req.validate(requester).is_ok());
+    }
+
+    #[test]
+    fn rejects_friend_request_to_self() {
+        let requester = Uuid::new_v4();
+        let req = SendFriendRequestRequest { user_id: requester };
+        assert_eq!(req.validate(requester), Err(FriendshipError::SelfRequest));
     }
 }

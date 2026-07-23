@@ -3,8 +3,8 @@ use std::future::Future;
 use chrono::{DateTime, Utc};
 use uuid::Uuid;
 
-use crate::entities::{Channel, Guild, GuildMember, Message, RefreshToken, User};
-use crate::errors::{AuthError, GuildError};
+use crate::entities::{Channel, Friendship, Guild, GuildMember, Message, RefreshToken, User};
+use crate::errors::{AuthError, FriendshipError, GuildError};
 
 pub trait UserRepository {
     fn create(
@@ -131,6 +131,68 @@ pub trait ChannelRepository {
         &self,
         user_id: Uuid,
     ) -> impl Future<Output = Result<Vec<Channel>, GuildError>> + Send;
+}
+
+pub trait FriendshipRepository {
+    /// Sends a friend request from `requester` to `target`. If a pending
+    /// request already exists in the opposite direction, this auto-accepts
+    /// it instead of erroring — both parties already expressed intent.
+    fn send_request(
+        &self,
+        requester: Uuid,
+        target: Uuid,
+    ) -> impl Future<Output = Result<Friendship, FriendshipError>> + Send;
+
+    /// The friendship row between `a` and `b`, regardless of status.
+    fn find_between(
+        &self,
+        a: Uuid,
+        b: Uuid,
+    ) -> impl Future<Output = Result<Option<Friendship>, FriendshipError>> + Send;
+
+    /// Accepts the pending request between `acceptor` and `requester`. Only
+    /// the non-originating party may accept.
+    fn accept(
+        &self,
+        acceptor: Uuid,
+        requester: Uuid,
+    ) -> impl Future<Output = Result<Friendship, FriendshipError>> + Send;
+
+    /// Removes a pending request between `a` and `b` — usable by either the
+    /// recipient (decline) or the original requester (cancel).
+    fn decline(&self, a: Uuid, b: Uuid)
+        -> impl Future<Output = Result<(), FriendshipError>> + Send;
+
+    /// Removes an accepted (or blocked) friendship between `a` and `b`.
+    fn remove(&self, a: Uuid, b: Uuid) -> impl Future<Output = Result<(), FriendshipError>> + Send;
+
+    /// Blocks `blocked` on behalf of `blocker`, overwriting any prior state.
+    fn block(
+        &self,
+        blocker: Uuid,
+        blocked: Uuid,
+    ) -> impl Future<Output = Result<Friendship, FriendshipError>> + Send;
+
+    /// Every accepted friendship `user_id` participates in.
+    fn list_friends(
+        &self,
+        user_id: Uuid,
+    ) -> impl Future<Output = Result<Vec<Friendship>, FriendshipError>> + Send;
+
+    /// Every pending request `user_id` participates in, either direction.
+    fn list_pending(
+        &self,
+        user_id: Uuid,
+    ) -> impl Future<Output = Result<Vec<Friendship>, FriendshipError>> + Send;
+
+    /// Accepted friends of `user_id` whose username starts with `prefix`
+    /// (case-insensitive), capped at `limit`.
+    fn search_friends_by_username_prefix(
+        &self,
+        user_id: Uuid,
+        prefix: &str,
+        limit: i64,
+    ) -> impl Future<Output = Result<Vec<User>, FriendshipError>> + Send;
 }
 
 pub trait GuildMemberRepository {

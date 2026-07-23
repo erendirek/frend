@@ -87,6 +87,52 @@ impl GuildMember {
     }
 }
 
+pub const FRIENDSHIP_STATUS_PENDING: &str = "pending";
+pub const FRIENDSHIP_STATUS_ACCEPTED: &str = "accepted";
+pub const FRIENDSHIP_STATUS_BLOCKED: &str = "blocked";
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Friendship {
+    pub id: Uuid,
+    pub user_lo: Uuid,
+    pub user_hi: Uuid,
+    pub status: String,
+    pub requested_by: Uuid,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+}
+
+impl Friendship {
+    pub fn is_pending(&self) -> bool {
+        self.status == FRIENDSHIP_STATUS_PENDING
+    }
+
+    pub fn is_accepted(&self) -> bool {
+        self.status == FRIENDSHIP_STATUS_ACCEPTED
+    }
+
+    pub fn is_blocked(&self) -> bool {
+        self.status == FRIENDSHIP_STATUS_BLOCKED
+    }
+
+    /// The other participant's id, if `user_id` is one of the two.
+    /// `None` for a non-participant.
+    pub fn counterpart(&self, user_id: Uuid) -> Option<Uuid> {
+        if self.user_lo == user_id {
+            Some(self.user_hi)
+        } else if self.user_hi == user_id {
+            Some(self.user_lo)
+        } else {
+            None
+        }
+    }
+
+    /// Whether `user_id` was the one who originated this request.
+    pub fn requested_by_me(&self, user_id: Uuid) -> bool {
+        self.requested_by == user_id
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Message {
     pub id: Uuid,
