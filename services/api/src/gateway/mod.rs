@@ -15,7 +15,7 @@ use std::time::Duration;
 use axum::extract::ws::{Message as WsMessage, WebSocket, WebSocketUpgrade};
 use axum::extract::State;
 use axum::response::Response;
-use frend_domain::dto::MessageResponse;
+use frend_domain::dto::{FriendshipResponse, MessageResponse};
 use frend_domain::ports::ChannelRepository;
 use serde::{Deserialize, Serialize};
 use tokio::sync::mpsc;
@@ -47,6 +47,15 @@ pub enum ServerEvent {
         channel_id: Uuid,
         user_ids: Vec<Uuid>,
     },
+    FriendRequestCreate {
+        request: FriendshipResponse,
+    },
+    FriendRequestAccept {
+        friend: FriendshipResponse,
+    },
+    FriendRequestDecline {
+        user_id: Uuid,
+    },
     Error {
         message: String,
     },
@@ -64,6 +73,11 @@ type Subscriber = (Uuid, mpsc::UnboundedSender<ServerEvent>);
 #[derive(Default)]
 pub struct GatewayState {
     channels: RwLock<HashMap<Uuid, HashMap<Uuid, Subscriber>>>,
+    /// Per-user connection registry, independent of channel subscription —
+    /// lets an event reach a user (e.g. a friend request) regardless of
+    /// whether they're subscribed to any channel. Keyed by user_id, then by
+    /// conn_id to support multiple simultaneous connections (multi-tab).
+    users: RwLock<HashMap<Uuid, HashMap<Uuid, mpsc::UnboundedSender<ServerEvent>>>>,
 }
 
 impl GatewayState {
@@ -121,6 +135,41 @@ impl GatewayState {
             broadcast_locked(channel, &event);
         }
     }
+
+    /// Registers `conn_id` (owned by `user_id`) in the per-user registry, so
+    /// `send_to_user` can reach it regardless of channel subscription.
+    pub fn register_connection(
+        &self,
+        user_id: Uuid,
+        conn_id: Uuid,
+        tx: mpsc::UnboundedSender<ServerEvent>,
+    ) {
+        let mut guard = self.users.write().unwrap_or_else(|e| e.into_inner());
+        guard.entry(user_id).or_default().insert(conn_id, tx);
+    }
+
+    /// Removes `conn_id` from `user_id`'s registry entry, dropping the entry
+    /// entirely once the user has no connections left.
+    pub fn deregister_connection(&self, user_id: Uuid, conn_id: Uuid) {
+        let mut guard = self.users.write().unwrap_or_else(|e| e.into_inner());
+        if let Some(connections) = guard.get_mut(&user_id) {
+            connections.remove(&conn_id);
+            if connections.is_empty() {
+                guard.remove(&user_id);
+            }
+        }
+    }
+
+    /// Fans `event` out to every connection `user_id` currently has open, if
+    /// any — a no-op if the user isn't connected.
+    pub fn send_to_user(&self, user_id: Uuid, event: ServerEvent) {
+        let guard = self.users.read().unwrap_or_else(|e| e.into_inner());
+        if let Some(connections) = guard.get(&user_id) {
+            for tx in connections.values() {
+                let _ = tx.send(event.clone());
+            }
+        }
+    }
 }
 
 fn online_user_ids(channel: &HashMap<Uuid, Subscriber>) -> Vec<Uuid> {
@@ -138,10 +187,12 @@ fn broadcast_locked(channel: &HashMap<Uuid, Subscriber>, event: &ServerEvent) {
     }
 }
 
-/// Unsubscribes a connection from every channel it joined, on drop — runs on
-/// clean disconnect, error, or panic alike, so cleanup can never be skipped.
+/// Unsubscribes a connection from every channel it joined and from the
+/// per-user registry, on drop — runs on clean disconnect, error, or panic
+/// alike, so cleanup can never be skipped.
 struct ConnGuard {
     conn_id: Uuid,
+    user_id: Uuid,
     gateway: Arc<GatewayState>,
     subscribed: HashSet<Uuid>,
 }
@@ -151,6 +202,8 @@ impl Drop for ConnGuard {
         for channel_id in self.subscribed.drain() {
             self.gateway.unsubscribe(channel_id, self.conn_id);
         }
+        self.gateway
+            .deregister_connection(self.user_id, self.conn_id);
     }
 }
 
@@ -171,8 +224,12 @@ async fn handle_socket(mut socket: WebSocket, state: AppState) {
 
     let conn_id = Uuid::new_v4();
     let (tx, mut rx) = mpsc::unbounded_channel::<ServerEvent>();
+    state
+        .gateway
+        .register_connection(user_id, conn_id, tx.clone());
     let mut guard = ConnGuard {
         conn_id,
+        user_id,
         gateway: state.gateway.clone(),
         subscribed: HashSet::new(),
     };
@@ -295,4 +352,50 @@ async fn authorize_channel_member(
 async fn send_event(socket: &mut WebSocket, event: &ServerEvent) -> Result<(), axum::Error> {
     let text = serde_json::to_string(event).expect("ServerEvent always serializes");
     socket.send(WsMessage::Text(text)).await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn send_to_user_fans_out_to_every_registered_connection() {
+        let gateway = GatewayState::new();
+        let user_id = Uuid::new_v4();
+        let (tx1, mut rx1) = mpsc::unbounded_channel();
+        let (tx2, mut rx2) = mpsc::unbounded_channel();
+        gateway.register_connection(user_id, Uuid::new_v4(), tx1);
+        gateway.register_connection(user_id, Uuid::new_v4(), tx2);
+
+        gateway.send_to_user(user_id, ServerEvent::FriendRequestDecline { user_id });
+
+        assert!(rx1.try_recv().is_ok());
+        assert!(rx2.try_recv().is_ok());
+    }
+
+    #[test]
+    fn send_to_user_is_a_no_op_for_an_unregistered_user() {
+        let gateway = GatewayState::new();
+        // No panic, no error — just nothing to send to.
+        gateway.send_to_user(
+            Uuid::new_v4(),
+            ServerEvent::FriendRequestDecline {
+                user_id: Uuid::new_v4(),
+            },
+        );
+    }
+
+    #[test]
+    fn deregister_connection_stops_further_delivery() {
+        let gateway = GatewayState::new();
+        let user_id = Uuid::new_v4();
+        let conn_id = Uuid::new_v4();
+        let (tx, mut rx) = mpsc::unbounded_channel();
+        gateway.register_connection(user_id, conn_id, tx);
+        gateway.deregister_connection(user_id, conn_id);
+
+        gateway.send_to_user(user_id, ServerEvent::FriendRequestDecline { user_id });
+
+        assert!(rx.try_recv().is_err());
+    }
 }
