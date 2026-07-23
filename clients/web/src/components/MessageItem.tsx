@@ -19,7 +19,7 @@ export default function MessageItem({ message, isGroupStart }: MessageItemProps)
 
   if (!isGroupStart) {
     return (
-      <div className={`group flex gap-3 px-4 ${isPending ? "opacity-60" : ""}`}>
+      <div className={`group flex items-start gap-3 px-4 py-0.5 ${isPending ? "opacity-60" : ""}`}>
         <span className="flex w-9 shrink-0 items-center justify-center text-[10px] text-text-faint opacity-0 group-hover:opacity-100">
           {formatTime(message.created_at)}
         </span>
@@ -29,8 +29,8 @@ export default function MessageItem({ message, isGroupStart }: MessageItemProps)
   }
 
   return (
-    <div className={`flex gap-3 px-4 py-1 ${isPending ? "opacity-60" : ""}`}>
-      <Avatar seed={message.username} size={36} className="mt-0.5 shrink-0" />
+    <div className={`flex items-start gap-3 px-4 py-1.5 ${isPending ? "opacity-60" : ""}`}>
+      <Avatar seed={message.username} size={36} className="shrink-0" />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline gap-2">
           <span className="text-sm font-semibold text-text-primary">{author}</span>

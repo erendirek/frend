@@ -18,11 +18,11 @@ export default function MemberListPanel({ guildId, channelId }: MemberListPanelP
       </h2>
       {isPending && <p className="px-2 text-sm text-text-faint">Loading…</p>}
       {isError && <p className="px-2 text-sm text-danger-text">Failed to load members.</p>}
-      <ul>
+      <ul className="flex flex-col gap-1.5">
         {members?.map((member) => (
           <li
             key={member.user_id}
-            className="flex items-center justify-between gap-2 truncate rounded px-2 py-1 text-sm text-text-muted"
+            className="flex items-center justify-between gap-2 truncate rounded px-2 py-1.5 text-sm text-text-muted"
           >
             <span className="flex min-w-0 items-center gap-2 truncate">
               <span className="relative shrink-0">
