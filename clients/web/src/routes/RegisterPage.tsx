@@ -26,7 +26,7 @@ export default function RegisterPage() {
     },
     onSuccess: (tokens) => {
       setTokens({ accessToken: tokens.access_token, refreshToken: tokens.refresh_token });
-      navigate("/me");
+      navigate("/app");
     },
   });
 
