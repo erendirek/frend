@@ -55,16 +55,26 @@ afterEach(() => {
 
 describe("Gateway", () => {
   it("sends IDENTIFY as soon as the socket opens", () => {
-    const gateway = new Gateway(new QueryClient(), "ws://localhost/gateway", vi.fn());
+    const gateway = new Gateway(
+      new QueryClient(),
+      "ws://localhost/gateway",
+      vi.fn(),
+    );
     gateway.connect("token-1");
 
     lastSocket().triggerOpen();
 
-    expect(sentOps(lastSocket())).toEqual([{ op: "IDENTIFY", d: { token: "token-1" } }]);
+    expect(sentOps(lastSocket())).toEqual([
+      { op: "IDENTIFY", d: { token: "token-1" } },
+    ]);
   });
 
   it("marks the connection open on READY and subscribes to a pending channel", () => {
-    const gateway = new Gateway(new QueryClient(), "ws://localhost/gateway", vi.fn());
+    const gateway = new Gateway(
+      new QueryClient(),
+      "ws://localhost/gateway",
+      vi.fn(),
+    );
     const statuses: string[] = [];
     gateway.onStatusChange((status) => statuses.push(status));
 
@@ -85,7 +95,17 @@ describe("Gateway", () => {
     const queryClient = new QueryClient();
     const key = ["channels", "channel-1", "messages"];
     queryClient.setQueryData(key, {
-      pages: [[{ id: "msg-1", channel_id: "channel-1", user_id: "user-1", content: "hi", created_at: "t" }]],
+      pages: [
+        [
+          {
+            id: "msg-1",
+            channel_id: "channel-1",
+            user_id: "user-1",
+            content: "hi",
+            created_at: "t",
+          },
+        ],
+      ],
       pageParams: [undefined],
     });
 
@@ -107,8 +127,20 @@ describe("Gateway", () => {
 
     const data = queryClient.getQueryData<{ pages: unknown[][] }>(key);
     expect(data?.pages[0]).toEqual([
-      { id: "msg-2", channel_id: "channel-1", user_id: "user-1", content: "hello", created_at: "t2" },
-      { id: "msg-1", channel_id: "channel-1", user_id: "user-1", content: "hi", created_at: "t" },
+      {
+        id: "msg-2",
+        channel_id: "channel-1",
+        user_id: "user-1",
+        content: "hello",
+        created_at: "t2",
+      },
+      {
+        id: "msg-1",
+        channel_id: "channel-1",
+        user_id: "user-1",
+        content: "hi",
+        created_at: "t",
+      },
     ]);
   });
 
@@ -125,7 +157,10 @@ describe("Gateway", () => {
       content: "hello",
       created_at: "t-optimistic",
     };
-    queryClient.setQueryData(key, { pages: [[optimistic]], pageParams: [undefined] });
+    queryClient.setQueryData(key, {
+      pages: [[optimistic]],
+      pageParams: [undefined],
+    });
 
     const gateway = new Gateway(queryClient, "ws://localhost/gateway", vi.fn());
     gateway.connect("token-1");
@@ -158,13 +193,25 @@ describe("Gateway", () => {
   it("does not duplicate a message that is already present in the cache", () => {
     const queryClient = new QueryClient();
     const key = ["channels", "channel-1", "messages"];
-    const existing = { id: "msg-1", channel_id: "channel-1", user_id: "user-1", content: "hi", created_at: "t" };
-    queryClient.setQueryData(key, { pages: [[existing]], pageParams: [undefined] });
+    const existing = {
+      id: "msg-1",
+      channel_id: "channel-1",
+      user_id: "user-1",
+      content: "hi",
+      created_at: "t",
+    };
+    queryClient.setQueryData(key, {
+      pages: [[existing]],
+      pageParams: [undefined],
+    });
 
     const gateway = new Gateway(queryClient, "ws://localhost/gateway", vi.fn());
     gateway.connect("token-1");
     lastSocket().triggerOpen();
-    lastSocket().triggerMessage({ op: "MESSAGE_CREATE", d: { message: existing } });
+    lastSocket().triggerMessage({
+      op: "MESSAGE_CREATE",
+      d: { message: existing },
+    });
 
     const data = queryClient.getQueryData<{ pages: unknown[][] }>(key);
     expect(data?.pages[0]).toHaveLength(1);
@@ -177,10 +224,20 @@ describe("Gateway", () => {
     lastSocket().triggerOpen();
     lastSocket().triggerMessage({
       op: "MESSAGE_CREATE",
-      d: { message: { id: "msg-1", channel_id: "uncached-channel", user_id: "user-1", content: "hi", created_at: "t" } },
+      d: {
+        message: {
+          id: "msg-1",
+          channel_id: "uncached-channel",
+          user_id: "user-1",
+          content: "hi",
+          created_at: "t",
+        },
+      },
     });
 
-    expect(queryClient.getQueryData(["channels", "uncached-channel", "messages"])).toBeUndefined();
+    expect(
+      queryClient.getQueryData(["channels", "uncached-channel", "messages"]),
+    ).toBeUndefined();
   });
 
   it("writes PRESENCE_UPDATE into the presence cache entry", () => {
@@ -193,24 +250,135 @@ describe("Gateway", () => {
       d: { channel_id: "channel-1", user_ids: ["user-1", "user-2"] },
     });
 
-    expect(queryClient.getQueryData(["channels", "channel-1", "presence"])).toEqual([
-      "user-1",
-      "user-2",
-    ]);
+    expect(
+      queryClient.getQueryData(["channels", "channel-1", "presence"]),
+    ).toEqual(["user-1", "user-2"]);
+  });
+
+  it("upserts a FRIEND_REQUEST_CREATE event into the pending requests cache", () => {
+    const queryClient = new QueryClient();
+    const key = ["friends", "requests"];
+    const existing = {
+      user: { id: "user-2", username: "bob", email: "bob@example.com" },
+      status: "pending",
+      requested_by_me: false,
+      created_at: "t",
+      updated_at: "t",
+    };
+    queryClient.setQueryData(key, [existing]);
+
+    const gateway = new Gateway(queryClient, "ws://localhost/gateway", vi.fn());
+    gateway.connect("token-1");
+    lastSocket().triggerOpen();
+    const incoming = {
+      user: { id: "user-3", username: "carol", email: "carol@example.com" },
+      status: "pending",
+      requested_by_me: false,
+      created_at: "t2",
+      updated_at: "t2",
+    };
+    lastSocket().triggerMessage({
+      op: "FRIEND_REQUEST_CREATE",
+      d: { request: incoming },
+    });
+
+    expect(queryClient.getQueryData(key)).toEqual([incoming, existing]);
+  });
+
+  it("ignores FRIEND_REQUEST_CREATE when there is no cached pending-requests query", () => {
+    const queryClient = new QueryClient();
+    const gateway = new Gateway(queryClient, "ws://localhost/gateway", vi.fn());
+    gateway.connect("token-1");
+    lastSocket().triggerOpen();
+    lastSocket().triggerMessage({
+      op: "FRIEND_REQUEST_CREATE",
+      d: {
+        request: {
+          user: { id: "user-2", username: "bob", email: "bob@example.com" },
+          status: "pending",
+          requested_by_me: false,
+          created_at: "t",
+          updated_at: "t",
+        },
+      },
+    });
+
+    expect(queryClient.getQueryData(["friends", "requests"])).toBeUndefined();
+  });
+
+  it("moves a FRIEND_REQUEST_ACCEPT event from pending requests into friends", () => {
+    const queryClient = new QueryClient();
+    const requestsKey = ["friends", "requests"];
+    const friendsKey = ["friends"];
+    const pending = {
+      user: { id: "user-2", username: "bob", email: "bob@example.com" },
+      status: "pending",
+      requested_by_me: true,
+      created_at: "t",
+      updated_at: "t",
+    };
+    queryClient.setQueryData(requestsKey, [pending]);
+    queryClient.setQueryData(friendsKey, []);
+
+    const gateway = new Gateway(queryClient, "ws://localhost/gateway", vi.fn());
+    gateway.connect("token-1");
+    lastSocket().triggerOpen();
+    const accepted = { ...pending, status: "accepted" };
+    lastSocket().triggerMessage({
+      op: "FRIEND_REQUEST_ACCEPT",
+      d: { friend: accepted },
+    });
+
+    expect(queryClient.getQueryData(requestsKey)).toEqual([]);
+    expect(queryClient.getQueryData(friendsKey)).toEqual([accepted]);
+  });
+
+  it("removes a FRIEND_REQUEST_DECLINE event's user from pending requests", () => {
+    const queryClient = new QueryClient();
+    const key = ["friends", "requests"];
+    const declined = {
+      user: { id: "user-2", username: "bob", email: "bob@example.com" },
+      status: "pending",
+      requested_by_me: true,
+      created_at: "t",
+      updated_at: "t",
+    };
+    queryClient.setQueryData(key, [declined]);
+
+    const gateway = new Gateway(queryClient, "ws://localhost/gateway", vi.fn());
+    gateway.connect("token-1");
+    lastSocket().triggerOpen();
+    lastSocket().triggerMessage({
+      op: "FRIEND_REQUEST_DECLINE",
+      d: { user_id: "user-2" },
+    });
+
+    expect(queryClient.getQueryData(key)).toEqual([]);
   });
 
   it("treats an ERROR received before READY as an auth failure", () => {
     const onAuthError = vi.fn();
-    const gateway = new Gateway(new QueryClient(), "ws://localhost/gateway", onAuthError);
+    const gateway = new Gateway(
+      new QueryClient(),
+      "ws://localhost/gateway",
+      onAuthError,
+    );
     gateway.connect("bad-token");
     lastSocket().triggerOpen();
-    lastSocket().triggerMessage({ op: "ERROR", d: { message: "invalid or expired token" } });
+    lastSocket().triggerMessage({
+      op: "ERROR",
+      d: { message: "invalid or expired token" },
+    });
 
     expect(onAuthError).toHaveBeenCalledOnce();
   });
 
   it("reconnects with backoff after an unexpected close, and resubscribes on the new connection", () => {
-    const gateway = new Gateway(new QueryClient(), "ws://localhost/gateway", vi.fn());
+    const gateway = new Gateway(
+      new QueryClient(),
+      "ws://localhost/gateway",
+      vi.fn(),
+    );
     gateway.connect("token-1");
     gateway.subscribeToChannel("channel-1");
     lastSocket().triggerOpen();
@@ -235,7 +403,11 @@ describe("Gateway", () => {
   });
 
   it("does not reconnect after an intentional disconnect", () => {
-    const gateway = new Gateway(new QueryClient(), "ws://localhost/gateway", vi.fn());
+    const gateway = new Gateway(
+      new QueryClient(),
+      "ws://localhost/gateway",
+      vi.fn(),
+    );
     gateway.connect("token-1");
     lastSocket().triggerOpen();
     lastSocket().triggerMessage({ op: "READY", d: { user_id: "user-1" } });

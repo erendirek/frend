@@ -73,4 +73,17 @@ describe("Sidebar", () => {
       screen.queryByText("Select a guild to see its channels."),
     ).not.toBeInTheDocument();
   });
+
+  it("renders the DM list instead of the channel list when friends is selected", () => {
+    useChatUiStore.setState({ selectedGuildId: "friends" });
+
+    renderSidebar();
+
+    expect(
+      screen.getByRole("heading", { name: "Direct Messages" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Select a guild to see its channels."),
+    ).not.toBeInTheDocument();
+  });
 });

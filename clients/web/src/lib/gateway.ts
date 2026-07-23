@@ -2,6 +2,7 @@ import type { InfiniteData, QueryClient } from "@tanstack/react-query";
 import type { components } from "@frend/api-client";
 
 type Message = components["schemas"]["MessageResponse"];
+type Friendship = components["schemas"]["FriendshipResponse"];
 
 type ClientOp =
   | { op: "IDENTIFY"; d: { token: string } }
@@ -12,9 +13,13 @@ type ServerEvent =
   | { op: "READY"; d: { user_id: string } }
   | { op: "MESSAGE_CREATE"; d: { message: Message } }
   | { op: "PRESENCE_UPDATE"; d: { channel_id: string; user_ids: string[] } }
+  | { op: "FRIEND_REQUEST_CREATE"; d: { request: Friendship } }
+  | { op: "FRIEND_REQUEST_ACCEPT"; d: { friend: Friendship } }
+  | { op: "FRIEND_REQUEST_DECLINE"; d: { user_id: string } }
   | { op: "ERROR"; d: { message: string } };
 
-export type GatewayStatus = "idle" | "connecting" | "open" | "reconnecting" | "closed";
+export type GatewayStatus =
+  "idle" | "connecting" | "open" | "reconnecting" | "closed";
 
 const BASE_BACKOFF_MS = 500;
 const MAX_BACKOFF_MS = 8000;
@@ -62,7 +67,10 @@ export class Gateway {
       return;
     }
     if (this.subscribedChannelId && this.status === "open") {
-      this.send({ op: "UNSUBSCRIBE", d: { channel_id: this.subscribedChannelId } });
+      this.send({
+        op: "UNSUBSCRIBE",
+        d: { channel_id: this.subscribedChannelId },
+      });
     }
     this.subscribedChannelId = channelId;
     if (channelId && this.status === "open") {
@@ -104,7 +112,10 @@ export class Gateway {
         this.reconnectAttempt = 0;
         this.setStatus("open");
         if (this.subscribedChannelId) {
-          this.send({ op: "SUBSCRIBE", d: { channel_id: this.subscribedChannelId } });
+          this.send({
+            op: "SUBSCRIBE",
+            d: { channel_id: this.subscribedChannelId },
+          });
         }
         break;
       case "MESSAGE_CREATE":
@@ -115,6 +126,15 @@ export class Gateway {
           ["channels", serverEvent.d.channel_id, "presence"],
           serverEvent.d.user_ids,
         );
+        break;
+      case "FRIEND_REQUEST_CREATE":
+        this.applyFriendRequestCreate(serverEvent.d.request);
+        break;
+      case "FRIEND_REQUEST_ACCEPT":
+        this.applyFriendRequestAccept(serverEvent.d.friend);
+        break;
+      case "FRIEND_REQUEST_DECLINE":
+        this.applyFriendRequestDecline(serverEvent.d.user_id);
         break;
       case "ERROR":
         // Only reachable before READY is our own IDENTIFY being rejected —
@@ -141,7 +161,9 @@ export class Gateway {
         if (!old) {
           return old;
         }
-        const alreadyPresent = old.pages.some((page) => page.some((m) => m.id === message.id));
+        const alreadyPresent = old.pages.some((page) =>
+          page.some((m) => m.id === message.id),
+        );
         if (alreadyPresent) {
           return old;
         }
@@ -156,7 +178,9 @@ export class Gateway {
           return {
             ...old,
             pages: old.pages.map((page) =>
-              page.map((m) => (isMatchingOptimisticPlaceholder(m) ? message : m)),
+              page.map((m) =>
+                isMatchingOptimisticPlaceholder(m) ? message : m,
+              ),
             ),
           };
         }
@@ -166,13 +190,56 @@ export class Gateway {
     );
   }
 
+  // A new or newly-mutual friend request — upsert by the other user's id so
+  // a re-delivered event (e.g. reconnect) doesn't duplicate the entry.
+  private applyFriendRequestCreate(request: Friendship) {
+    this.queryClient.setQueryData<Friendship[]>(
+      ["friends", "requests"],
+      (old) => {
+        if (!old) {
+          return old;
+        }
+        const withoutExisting = old.filter(
+          (r) => r.user.id !== request.user.id,
+        );
+        return [request, ...withoutExisting];
+      },
+    );
+  }
+
+  // Accept moves the entry from pending requests into the friends list —
+  // either side (the acceptor or the original requester) can receive this.
+  private applyFriendRequestAccept(friend: Friendship) {
+    this.queryClient.setQueryData<Friendship[]>(
+      ["friends", "requests"],
+      (old) => (old ? old.filter((r) => r.user.id !== friend.user.id) : old),
+    );
+    this.queryClient.setQueryData<Friendship[]>(["friends"], (old) => {
+      if (!old) {
+        return old;
+      }
+      const withoutExisting = old.filter((f) => f.user.id !== friend.user.id);
+      return [friend, ...withoutExisting];
+    });
+  }
+
+  private applyFriendRequestDecline(userId: string) {
+    this.queryClient.setQueryData<Friendship[]>(
+      ["friends", "requests"],
+      (old) => (old ? old.filter((r) => r.user.id !== userId) : old),
+    );
+  }
+
   private handleClose() {
     if (this.closedIntentionally) {
       this.setStatus("closed");
       return;
     }
     this.setStatus("reconnecting");
-    const delay = Math.min(BASE_BACKOFF_MS * 2 ** this.reconnectAttempt, MAX_BACKOFF_MS);
+    const delay = Math.min(
+      BASE_BACKOFF_MS * 2 ** this.reconnectAttempt,
+      MAX_BACKOFF_MS,
+    );
     const jitter = delay * 0.2 * Math.random();
     this.reconnectAttempt += 1;
     this.reconnectTimer = setTimeout(() => this.open(), delay + jitter);

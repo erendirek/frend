@@ -95,4 +95,19 @@ describe("ChatLayout", () => {
       screen.queryByRole("heading", { name: "Members" }),
     ).not.toBeInTheDocument();
   });
+
+  it("renders the friends panel instead of the message area for the friends sentinel guildId", async () => {
+    renderAt("/app/friends");
+
+    await waitFor(() =>
+      expect(useChatUiStore.getState().selectedGuildId).toBe("friends"),
+    );
+    expect(
+      await screen.findByRole("heading", { name: "Friends", level: 1 }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Select a channel")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Members" }),
+    ).not.toBeInTheDocument();
+  });
 });
