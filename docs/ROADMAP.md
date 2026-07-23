@@ -107,23 +107,31 @@ revisited whenever new backend work also needs frontend surface. No single "done
 
 Audit (2026-07-22) of what's missing, to work through over time:
 
-- **Design system foundation:** icon set, color palette/tokens, shared UI primitives
-  (`Button`, `Input`, `Modal`/`Dialog`) — today every modal duplicates the same Tailwind
-  classes and icons are raw unicode characters (`→ + ⚙`).
-- **Identity:** guild icons, user avatars (initials-based — no image upload yet),
-  app favicon/branding.
-- **Chat UX polish:** message grouping by author/day, relative timestamps,
-  presence/typing indicators (data already flows over the gateway and is cached, but
-  nothing renders it), unread indicators, toast notifications for background errors.
-- **Accessibility:** focus traps, ESC/click-outside to close modals, proper
-  `role="dialog"`/`aria-modal` (informs the Radix UI adoption below).
-- **Responsive layout** for narrow viewports.
-- **Invite UX gap:** no way to view/copy your own guild's ID from inside the app —
-  it's only visible in the URL, which breaks the join-by-ID flow from 4.5.
+- **Design system foundation:** ✅ done — tokens (`index.css`), shared primitives
+  (`Button`/`Input`/`Modal`/`IconButton`), Radix UI for accessible dialogs, warm color
+  palette (coral accent).
+- **Identity:** ✅ done — user avatars (DiceBear `initials`) and guild icons (DiceBear
+  `shapes`), generated locally from username/guild name (no image upload yet — that's a
+  future backend feature).
+- **Chat UX polish:**
+  - ✅ done — message grouping by author/time window, day dividers with relative labels
+    ("Today"/"Yesterday"), channel presence (who currently has the channel open) shown
+    as a dot in the member list, toast notifications for background errors.
+  - ⏸ **typing indicators — blocked on backend work.** No `TYPING_START`/`TYPING_STOP`
+    event exists on the gateway (`services/api/src/gateway/mod.rs`), no in-memory typing
+    state, no client wiring. Needs its own backend PR (new `ClientOp`/`ServerEvent`
+    variants, per-channel typing state with a timeout) before the frontend can render
+    anything — explicitly deferred out of this frontend-only track.
+  - ⏸ **unread indicators** — no backend concept (`last_read_at`/read receipts) exists
+    either; deferred.
+- **Accessibility:** ✅ done via the Radix UI adoption above (focus traps, ESC/click-
+  outside, `role="dialog"`/`aria-modal` all come from Radix `Dialog`).
+- **Responsive layout** for narrow viewports — not started yet.
+- **Invite UX gap:** ✅ done — guild-ID copy row in `GuildSettingsModal`.
 
-**Direction decided so far:** first increment is the design-system foundation
-(icons + shared primitives + tokens); modals adopt Radix UI for accessible
-dialog/focus-trap behavior instead of hand-rolled overlays.
+**Direction decided so far:** design-system foundation shipped first (icons + shared
+primitives + tokens + Radix dialogs), then identity, then a guild icon-rail + channel
+column layout, then the chat UX polish above. Responsive layout is next.
 
 ---
 
