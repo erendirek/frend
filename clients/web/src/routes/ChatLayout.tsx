@@ -13,6 +13,7 @@ import MemberListPanel from "../components/MemberListPanel";
 import MessageArea from "../components/MessageArea";
 import Sidebar from "../components/Sidebar";
 import Toaster from "../components/Toaster";
+import UserSearchModal from "../components/UserSearchModal";
 import { useGatewayConnection } from "../lib/useGatewayConnection";
 import { useMe } from "../lib/useMe";
 import { useChatUiStore } from "../store/chatUiStore";
@@ -25,7 +26,9 @@ export default function ChatLayout() {
   const { guildId, channelId } = useParams();
   const selectGuild = useChatUiStore((state) => state.selectGuild);
   const selectChannel = useChatUiStore((state) => state.selectChannel);
-  const toggleSidebarOverlay = useChatUiStore((state) => state.toggleSidebarOverlay);
+  const toggleSidebarOverlay = useChatUiStore(
+    (state) => state.toggleSidebarOverlay,
+  );
   const { status } = useGatewayConnection();
   const { data: me } = useMe();
 
@@ -51,7 +54,10 @@ export default function ChatLayout() {
           </button>
           <ConnectionStatus status={status} />
         </div>
-        <Link to="/me" className="flex items-center gap-2 text-text-muted hover:text-text-primary">
+        <Link
+          to="/me"
+          className="flex items-center gap-2 text-text-muted hover:text-text-primary"
+        >
           {me && <Avatar seed={me.username} size={20} />}
           My profile
         </Link>
@@ -59,13 +65,16 @@ export default function ChatLayout() {
       <div className="relative flex flex-1 overflow-hidden">
         <Sidebar />
         <MessageArea channelId={channelId ?? null} />
-        {guildId && <MemberListPanel guildId={guildId} channelId={channelId ?? null} />}
+        {guildId && guildId !== "dm" && (
+          <MemberListPanel guildId={guildId} channelId={channelId ?? null} />
+        )}
       </div>
       <CreateGuildModal />
       <CreateChannelModal />
       <JoinGuildModal />
       <GuildSettingsModal />
       <ChannelSettingsModal />
+      <UserSearchModal />
       <Toaster />
     </div>
   );

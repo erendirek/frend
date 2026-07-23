@@ -1,10 +1,14 @@
 import { useChatUiStore } from "../store/chatUiStore";
 import ChannelList from "./ChannelList";
+import DmList from "./DmList";
 import GuildList from "./GuildList";
 
 export default function Sidebar() {
   const isOverlayOpen = useChatUiStore((state) => state.isSidebarOverlayOpen);
-  const closeSidebarOverlay = useChatUiStore((state) => state.closeSidebarOverlay);
+  const closeSidebarOverlay = useChatUiStore(
+    (state) => state.closeSidebarOverlay,
+  );
+  const selectedGuildId = useChatUiStore((state) => state.selectedGuildId);
 
   return (
     <>
@@ -25,7 +29,7 @@ export default function Sidebar() {
           <GuildList />
         </div>
         <div className="flex w-56 shrink-0 flex-col overflow-y-auto border-r border-border-subtle p-3">
-          <ChannelList />
+          {selectedGuildId === "dm" ? <DmList /> : <ChannelList />}
         </div>
       </aside>
     </>

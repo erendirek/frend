@@ -83,4 +83,16 @@ describe("ChatLayout", () => {
     await user.click(screen.getByRole("button", { name: "Toggle sidebar" }));
     expect(useChatUiStore.getState().isSidebarOverlayOpen).toBe(false);
   });
+
+  it("does not render the member list panel for the DM sentinel guildId", async () => {
+    renderAt("/app/dm/dm-channel-1");
+
+    await waitFor(() => {
+      expect(useChatUiStore.getState().selectedGuildId).toBe("dm");
+      expect(useChatUiStore.getState().selectedChannelId).toBe("dm-channel-1");
+    });
+    expect(
+      screen.queryByRole("heading", { name: "Members" }),
+    ).not.toBeInTheDocument();
+  });
 });

@@ -84,6 +84,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/dms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_dms"];
+        put?: never;
+        post: operations["start_dm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/guilds": {
         parameters: {
             query?: never;
@@ -212,6 +228,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/users/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["search_users"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -226,10 +258,10 @@ export interface components {
             /** Format: date-time */
             created_at: string;
             /** Format: uuid */
-            guild_id: string;
+            guild_id?: string | null;
             /** Format: uuid */
             id: string;
-            name: string;
+            name?: string | null;
         };
         CreateChannelRequest: {
             name: string;
@@ -239,6 +271,13 @@ export interface components {
         };
         CreateMessageRequest: {
             content: string;
+        };
+        DmChannelResponse: {
+            /** Format: date-time */
+            created_at: string;
+            /** Format: uuid */
+            id: string;
+            other_user: components["schemas"]["UserProfile"];
         };
         GuildMemberResponse: {
             /** Format: date-time */
@@ -285,6 +324,10 @@ export interface components {
             email: string;
             password: string;
             username: string;
+        };
+        StartDmRequest: {
+            /** Format: uuid */
+            user_id: string;
         };
         UpdateChannelRequest: {
             name: string;
@@ -510,6 +553,64 @@ export interface operations {
                 content?: never;
             };
             /** @description Channel not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_dms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description DM channels for the current user, newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DmChannelResponse"][];
+                };
+            };
+        };
+    };
+    start_dm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartDmRequest"];
+            };
+        };
+        responses: {
+            /** @description Existing or newly created DM channel */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DmChannelResponse"];
+                };
+            };
+            /** @description Cannot start a DM with yourself */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Target user not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -961,6 +1062,29 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    search_users: {
+        parameters: {
+            query: {
+                /** @description Username prefix to search for */
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Users whose username starts with q, excluding the caller */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserProfile"][];
+                };
             };
         };
     };
