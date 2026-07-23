@@ -129,6 +129,11 @@ export class Gateway {
     }
   }
 
+  // A message this client just sent can arrive here before useSendMessage's
+  // own onSuccess has reconciled its optimistic placeholder (see
+  // lib/useSendMessage.ts) — prepending unconditionally would render both at
+  // once for the brief window until onSuccess catches up. Replacing a
+  // matching placeholder in place closes that race instead of just narrowing it.
   private applyMessageCreate(message: Message) {
     this.queryClient.setQueryData<InfiniteData<Message[]>>(
       ["channels", message.channel_id, "messages"],
@@ -139,6 +144,21 @@ export class Gateway {
         const alreadyPresent = old.pages.some((page) => page.some((m) => m.id === message.id));
         if (alreadyPresent) {
           return old;
+        }
+        const isMatchingOptimisticPlaceholder = (m: Message) =>
+          m.id.startsWith("optimistic-") &&
+          m.user_id === message.user_id &&
+          m.content === message.content;
+        const hasMatchingOptimistic = old.pages.some((page) =>
+          page.some(isMatchingOptimisticPlaceholder),
+        );
+        if (hasMatchingOptimistic) {
+          return {
+            ...old,
+            pages: old.pages.map((page) =>
+              page.map((m) => (isMatchingOptimisticPlaceholder(m) ? message : m)),
+            ),
+          };
         }
         const [firstPage, ...restPages] = old.pages;
         return { ...old, pages: [[message, ...firstPage], ...restPages] };
