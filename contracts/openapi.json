@@ -313,8 +313,255 @@
           "400": {
             "description": "Cannot start a DM with yourself"
           },
+          "403": {
+            "description": "You are not friends with this user"
+          },
           "404": {
             "description": "Target user not found"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/friends": {
+      "get": {
+        "tags": [
+          "friends"
+        ],
+        "operationId": "list_friends",
+        "responses": {
+          "200": {
+            "description": "Accepted friends",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FriendshipResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/friends/requests": {
+      "get": {
+        "tags": [
+          "friends"
+        ],
+        "operationId": "list_pending_requests",
+        "responses": {
+          "200": {
+            "description": "Pending friend requests, both directions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FriendshipResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "friends"
+        ],
+        "operationId": "send_friend_request",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendFriendRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Friend request sent (or auto-accepted if mutual)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FriendshipResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Cannot send a friend request to yourself"
+          },
+          "403": {
+            "description": "The target user has blocked you"
+          },
+          "409": {
+            "description": "Already friends, or a request is already pending"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/friends/requests/{user_id}/accept": {
+      "post": {
+        "tags": [
+          "friends"
+        ],
+        "operationId": "accept_friend_request",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "description": "The original requester's user id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FriendshipResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the recipient can accept"
+          },
+          "404": {
+            "description": "No pending request from that user"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/friends/requests/{user_id}/decline": {
+      "post": {
+        "tags": [
+          "friends"
+        ],
+        "operationId": "decline_friend_request",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "description": "The other party's user id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Request declined or cancelled"
+          },
+          "404": {
+            "description": "No pending request between these users"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/friends/{user_id}": {
+      "delete": {
+        "tags": [
+          "friends"
+        ],
+        "operationId": "unfriend",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "description": "The friend to remove",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Friendship removed"
+          },
+          "404": {
+            "description": "Not friends with that user"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/friends/{user_id}/block": {
+      "post": {
+        "tags": [
+          "friends"
+        ],
+        "operationId": "block_user",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "description": "The user to block",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User blocked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FriendshipResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -861,6 +1108,45 @@
         ]
       }
     },
+    "/users/lookup": {
+      "get": {
+        "tags": [
+          "users"
+        ],
+        "operationId": "lookup_user",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "query",
+            "description": "Exact username to look up",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The matching user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProfile"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such user (or it's the caller themselves)"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
     "/users/search": {
       "get": {
         "tags": [
@@ -880,7 +1166,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Users whose username starts with q, excluding the caller",
+            "description": "Accepted friends whose username starts with q, excluding the caller",
             "content": {
               "application/json": {
                 "schema": {
@@ -1003,6 +1289,35 @@
             "format": "uuid"
           },
           "other_user": {
+            "$ref": "#/components/schemas/UserProfile"
+          }
+        }
+      },
+      "FriendshipResponse": {
+        "type": "object",
+        "required": [
+          "user",
+          "status",
+          "requested_by_me",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "requested_by_me": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user": {
             "$ref": "#/components/schemas/UserProfile"
           }
         }
@@ -1154,6 +1469,18 @@
           }
         }
       },
+      "SendFriendRequestRequest": {
+        "type": "object",
+        "required": [
+          "user_id"
+        ],
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "StartDmRequest": {
         "type": "object",
         "required": [
@@ -1240,7 +1567,11 @@
     },
     {
       "name": "users",
-      "description": "User search"
+      "description": "User search and lookup"
+    },
+    {
+      "name": "friends",
+      "description": "Friend requests and friendships"
     }
   ]
 }
