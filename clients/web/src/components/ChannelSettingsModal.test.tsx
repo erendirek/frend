@@ -44,6 +44,7 @@ beforeEach(() => {
     isJoinGuildModalOpen: false,
     isGuildSettingsModalOpen: false,
     isChannelSettingsModalOpen: true,
+    isSidebarOverlayOpen: false,
   });
   vi.mocked(useGuilds).mockReturnValue({ data: [guild] } as never);
   vi.mocked(useChannels).mockReturnValue({ data: [channel] } as never);

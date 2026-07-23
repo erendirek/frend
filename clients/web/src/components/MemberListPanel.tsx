@@ -12,7 +12,7 @@ export default function MemberListPanel({ guildId, channelId }: MemberListPanelP
   const { data: presentUserIds } = usePresence(channelId);
 
   return (
-    <aside className="flex w-56 shrink-0 flex-col gap-1 overflow-y-auto border-l border-border-subtle bg-surface-sunken p-3">
+    <aside className="hidden w-56 shrink-0 flex-col gap-1 overflow-y-auto border-l border-border-subtle bg-surface-sunken p-3 md:flex">
       <h2 className="px-2 py-1 text-xs font-semibold tracking-wide text-text-muted uppercase">
         Members
       </h2>

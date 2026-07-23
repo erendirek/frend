@@ -56,6 +56,7 @@ beforeEach(() => {
     isJoinGuildModalOpen: false,
     isGuildSettingsModalOpen: false,
     isChannelSettingsModalOpen: false,
+    isSidebarOverlayOpen: false,
   });
 });
 

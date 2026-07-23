@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -41,6 +42,7 @@ beforeEach(() => {
     drafts: {},
     isCreateGuildModalOpen: false,
     isCreateChannelModalOpen: false,
+    isSidebarOverlayOpen: false,
   });
 });
 
@@ -69,5 +71,16 @@ describe("ChatLayout", () => {
     renderAt("/app");
 
     expect(screen.getByText("Connected")).toBeInTheDocument();
+  });
+
+  it("toggles the sidebar overlay when the menu button is clicked", async () => {
+    const user = userEvent.setup();
+    renderAt("/app");
+
+    await user.click(screen.getByRole("button", { name: "Toggle sidebar" }));
+    expect(useChatUiStore.getState().isSidebarOverlayOpen).toBe(true);
+
+    await user.click(screen.getByRole("button", { name: "Toggle sidebar" }));
+    expect(useChatUiStore.getState().isSidebarOverlayOpen).toBe(false);
   });
 });
