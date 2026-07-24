@@ -68,6 +68,53 @@ async fn creates_and_lists_channels_for_a_guild() {
 }
 
 #[tokio::test]
+async fn creates_a_voice_channel() {
+    let pool = test_pool().await;
+    let guild = create_guild(&pool).await;
+    let repo = PgChannelRepository::new(pool);
+
+    let created = repo
+        .create_voice(guild.id, "general-voice")
+        .await
+        .expect("create_voice should succeed");
+    assert_eq!(created.name.as_deref(), Some("general-voice"));
+    assert_eq!(created.guild_id, Some(guild.id));
+    assert!(created.is_voice());
+
+    let listed = repo
+        .list_for_guild(guild.id)
+        .await
+        .expect("list should succeed");
+    assert_eq!(listed.len(), 1);
+    assert!(listed[0].is_voice());
+}
+
+#[tokio::test]
+async fn voice_channel_cannot_carry_dm_fields() {
+    let pool = test_pool().await;
+    let guild = create_guild(&pool).await;
+    let user_a = create_user(&pool, "voice-shape-a").await;
+    let user_b = create_user(&pool, "voice-shape-b").await;
+
+    // Bypasses the repository (which never lets this combination happen)
+    // to confirm the `channels_kind_shape` constraint itself rejects a
+    // voice-kind row carrying DM participant fields.
+    let result = sqlx::query!(
+        r#"
+        insert into channels (guild_id, name, kind, dm_user_a, dm_user_b)
+        values ($1, 'bad-voice', 'voice', $2, $3)
+        "#,
+        guild.id,
+        user_a,
+        user_b,
+    )
+    .execute(&pool)
+    .await;
+
+    assert!(result.is_err());
+}
+
+#[tokio::test]
 async fn updates_channel_name() {
     let pool = test_pool().await;
     let guild = create_guild(&pool).await;

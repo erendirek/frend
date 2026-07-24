@@ -1213,6 +1213,7 @@
         "type": "object",
         "required": [
           "id",
+          "kind",
           "created_at"
         ],
         "properties": {
@@ -1231,6 +1232,9 @@
             "type": "string",
             "format": "uuid"
           },
+          "kind": {
+            "type": "string"
+          },
           "name": {
             "type": [
               "string",
@@ -1245,6 +1249,13 @@
           "name"
         ],
         "properties": {
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`\"guild\"` (default when omitted) or `\"voice\"`. Not `\"dm\"` — DM\nchannels are created via `POST /dms`, not this endpoint."
+          },
           "name": {
             "type": "string"
           }

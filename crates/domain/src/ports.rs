@@ -100,6 +100,14 @@ pub trait ChannelRepository {
         name: &str,
     ) -> impl Future<Output = Result<Channel, GuildError>> + Send;
 
+    /// Creates a voice-kind channel — same guild-owned shape as `create`
+    /// (`guild_id` + `name`, no DM fields), distinguished only by `kind`.
+    fn create_voice(
+        &self,
+        guild_id: Uuid,
+        name: &str,
+    ) -> impl Future<Output = Result<Channel, GuildError>> + Send;
+
     fn find_by_id(
         &self,
         id: Uuid,

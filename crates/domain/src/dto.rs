@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::entities::{Channel, Friendship, Guild, GuildMember, Message, User};
+use crate::entities::{Channel, Friendship, Guild, GuildMember, Message, User, CHANNEL_KIND_VOICE};
 use crate::errors::{AuthError, FriendshipError, GuildError};
 
 fn validate_name(name: &str) -> Result<(), GuildError> {
@@ -123,11 +123,24 @@ impl From<&Guild> for GuildResponse {
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 pub struct CreateChannelRequest {
     pub name: String,
+    /// `"guild"` (default when omitted) or `"voice"`. Not `"dm"` — DM
+    /// channels are created via `POST /dms`, not this endpoint.
+    pub kind: Option<String>,
 }
 
 impl CreateChannelRequest {
     pub fn validate(&self) -> Result<(), GuildError> {
-        validate_name(&self.name)
+        validate_name(&self.name)?;
+        match self.kind.as_deref() {
+            None | Some("guild") | Some("voice") => Ok(()),
+            Some(_) => Err(GuildError::InvalidChannelKind),
+        }
+    }
+
+    /// Whether this request asks for a voice channel — `false` (guild) is
+    /// the default when `kind` is omitted.
+    pub fn is_voice(&self) -> bool {
+        self.kind.as_deref() == Some(CHANNEL_KIND_VOICE)
     }
 }
 
@@ -147,6 +160,7 @@ pub struct ChannelResponse {
     pub id: Uuid,
     pub guild_id: Option<Uuid>,
     pub name: Option<String>,
+    pub kind: String,
     pub created_at: DateTime<Utc>,
 }
 
@@ -156,6 +170,7 @@ impl From<&Channel> for ChannelResponse {
             id: channel.id,
             guild_id: channel.guild_id,
             name: channel.name.clone(),
+            kind: channel.kind.clone(),
             created_at: channel.created_at,
         }
     }

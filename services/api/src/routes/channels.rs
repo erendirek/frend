@@ -51,7 +51,14 @@ pub async fn create_channel(
     payload.validate()?;
     require_membership(&state, guild_id, auth_user.user_id).await?;
 
-    let channel = state.channel_repo.create(guild_id, &payload.name).await?;
+    let channel = if payload.is_voice() {
+        state
+            .channel_repo
+            .create_voice(guild_id, &payload.name)
+            .await?
+    } else {
+        state.channel_repo.create(guild_id, &payload.name).await?
+    };
     Ok((StatusCode::CREATED, Json(ChannelResponse::from(&channel))))
 }
 

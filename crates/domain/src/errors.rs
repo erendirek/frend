@@ -48,6 +48,8 @@ pub enum FriendshipError {
 pub enum GuildError {
     #[error("name must be between 1 and 100 characters")]
     InvalidName,
+    #[error("channel kind must be \"guild\" or \"voice\"")]
+    InvalidChannelKind,
     #[error("guild not found")]
     NotFound,
     #[error("channel not found")]

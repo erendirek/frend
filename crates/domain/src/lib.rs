@@ -88,6 +88,7 @@ mod tests {
     fn accepts_valid_channel_name() {
         let req = CreateChannelRequest {
             name: "general".to_string(),
+            kind: None,
         };
         assert!(req.validate().is_ok());
     }
@@ -96,8 +97,28 @@ mod tests {
     fn rejects_blank_channel_name() {
         let req = CreateChannelRequest {
             name: "".to_string(),
+            kind: None,
         };
         assert_eq!(req.validate(), Err(GuildError::InvalidName));
+    }
+
+    #[test]
+    fn accepts_voice_kind() {
+        let req = CreateChannelRequest {
+            name: "general".to_string(),
+            kind: Some("voice".to_string()),
+        };
+        assert!(req.validate().is_ok());
+        assert!(req.is_voice());
+    }
+
+    #[test]
+    fn rejects_unknown_kind() {
+        let req = CreateChannelRequest {
+            name: "general".to_string(),
+            kind: Some("dm".to_string()),
+        };
+        assert_eq!(req.validate(), Err(GuildError::InvalidChannelKind));
     }
 
     #[test]

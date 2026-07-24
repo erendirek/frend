@@ -42,6 +42,7 @@ pub struct Guild {
 
 pub const CHANNEL_KIND_GUILD: &str = "guild";
 pub const CHANNEL_KIND_DM: &str = "dm";
+pub const CHANNEL_KIND_VOICE: &str = "voice";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Channel {
@@ -59,6 +60,10 @@ pub struct Channel {
 impl Channel {
     pub fn is_dm(&self) -> bool {
         self.kind == CHANNEL_KIND_DM
+    }
+
+    pub fn is_voice(&self) -> bool {
+        self.kind == CHANNEL_KIND_VOICE
     }
 
     /// The other participant's id, if `user_id` is one of the two DM

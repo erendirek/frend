@@ -34,6 +34,22 @@ impl ChannelRepository for PgChannelRepository {
         .map_err(|e| map_guild_sqlx_error(e, GuildError::InvalidName))
     }
 
+    async fn create_voice(&self, guild_id: Uuid, name: &str) -> Result<Channel, GuildError> {
+        sqlx::query_as!(
+            Channel,
+            r#"
+            insert into channels (guild_id, name, kind)
+            values ($1, $2, 'voice')
+            returning id, guild_id, name, kind, dm_user_a, dm_user_b, created_at
+            "#,
+            guild_id,
+            name,
+        )
+        .fetch_one(&self.pool)
+        .await
+        .map_err(|e| map_guild_sqlx_error(e, GuildError::InvalidName))
+    }
+
     async fn find_by_id(&self, id: Uuid) -> Result<Option<Channel>, GuildError> {
         sqlx::query_as!(
             Channel,

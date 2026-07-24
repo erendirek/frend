@@ -373,9 +373,15 @@ export interface components {
             guild_id?: string | null;
             /** Format: uuid */
             id: string;
+            kind: string;
             name?: string | null;
         };
         CreateChannelRequest: {
+            /**
+             * @description `"guild"` (default when omitted) or `"voice"`. Not `"dm"` — DM
+             *     channels are created via `POST /dms`, not this endpoint.
+             */
+            kind?: string | null;
             name: string;
         };
         CreateGuildRequest: {
