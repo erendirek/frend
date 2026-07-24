@@ -13,12 +13,16 @@ vi.mock("./apiClient", () => ({
 let queryClient: QueryClient;
 
 function wrapper({ children }: { children: ReactNode }) {
-  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+  return (
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  );
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
-  queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
 });
 
 describe("useCreateChannel", () => {
@@ -35,14 +39,43 @@ describe("useCreateChannel", () => {
       response: new Response(),
     } as never);
 
-    const { result } = renderHook(() => useCreateChannel("guild-1"), { wrapper });
-    result.current.mutate("general");
+    const { result } = renderHook(() => useCreateChannel("guild-1"), {
+      wrapper,
+    });
+    result.current.mutate({ name: "general" });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(apiClient.POST).toHaveBeenCalledWith("/guilds/{guild_id}/channels", {
       params: { path: { guild_id: "guild-1" } },
-      body: { name: "general" },
+      body: { name: "general", kind: undefined },
     });
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["guilds", "guild-1", "channels"] });
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: ["guilds", "guild-1", "channels"],
+    });
+  });
+
+  it("passes the kind through when creating a voice channel", async () => {
+    vi.mocked(apiClient.POST).mockResolvedValue({
+      data: {
+        id: "channel-2",
+        guild_id: "guild-1",
+        name: "lounge",
+        kind: "voice",
+        created_at: "2026-01-01T00:00:00Z",
+      },
+      error: undefined,
+      response: new Response(),
+    } as never);
+
+    const { result } = renderHook(() => useCreateChannel("guild-1"), {
+      wrapper,
+    });
+    result.current.mutate({ name: "lounge", kind: "voice" });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(apiClient.POST).toHaveBeenCalledWith("/guilds/{guild_id}/channels", {
+      params: { path: { guild_id: "guild-1" } },
+      body: { name: "lounge", kind: "voice" },
+    });
   });
 });

@@ -12,6 +12,14 @@ vi.mock("../lib/useGatewayConnection", () => ({
   useGatewayConnection: () => ({ status: "open" }),
 }));
 
+vi.mock("../lib/useVoiceConnection", () => ({
+  useVoiceConnection: () => ({
+    join: vi.fn(),
+    leave: vi.fn(),
+    toggleMute: vi.fn(),
+  }),
+}));
+
 vi.mock("../lib/apiClient", () => ({
   apiClient: { GET: vi.fn() },
 }));

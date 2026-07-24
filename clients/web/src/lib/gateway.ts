@@ -13,6 +13,7 @@ type ServerEvent =
   | { op: "READY"; d: { user_id: string } }
   | { op: "MESSAGE_CREATE"; d: { message: Message } }
   | { op: "PRESENCE_UPDATE"; d: { channel_id: string; user_ids: string[] } }
+  | { op: "VOICE_STATE_UPDATE"; d: { channel_id: string; user_ids: string[] } }
   | { op: "FRIEND_REQUEST_CREATE"; d: { request: Friendship } }
   | { op: "FRIEND_REQUEST_ACCEPT"; d: { friend: Friendship } }
   | { op: "FRIEND_REQUEST_DECLINE"; d: { user_id: string } }
@@ -124,6 +125,12 @@ export class Gateway {
       case "PRESENCE_UPDATE":
         this.queryClient.setQueryData(
           ["channels", serverEvent.d.channel_id, "presence"],
+          serverEvent.d.user_ids,
+        );
+        break;
+      case "VOICE_STATE_UPDATE":
+        this.queryClient.setQueryData(
+          ["channels", serverEvent.d.channel_id, "voicePresence"],
           serverEvent.d.user_ids,
         );
         break;

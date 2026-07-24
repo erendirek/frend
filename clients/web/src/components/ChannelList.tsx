@@ -65,6 +65,7 @@ export default function ChannelList() {
             guildId={selectedGuildId}
             id={channel.id}
             name={channel.name ?? ""}
+            kind={channel.kind}
             isSelected={channel.id === selectedChannelId}
             isOwner={isOwner}
           />

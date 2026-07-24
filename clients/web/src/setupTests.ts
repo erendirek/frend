@@ -51,3 +51,9 @@ class ResizeObserverStub implements ResizeObserver {
   disconnect(): void {}
 }
 globalThis.ResizeObserver = ResizeObserverStub;
+
+// jsdom doesn't implement real media playback — voice channel audio sink
+// elements (lib/useVoiceConnection.ts) call play()/pause() on <audio>
+// elements, which otherwise log "Not implemented" errors in tests.
+HTMLMediaElement.prototype.play = () => Promise.resolve();
+HTMLMediaElement.prototype.pause = () => {};

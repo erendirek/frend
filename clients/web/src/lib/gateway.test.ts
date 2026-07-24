@@ -255,6 +255,21 @@ describe("Gateway", () => {
     ).toEqual(["user-1", "user-2"]);
   });
 
+  it("writes VOICE_STATE_UPDATE into the voice presence cache entry", () => {
+    const queryClient = new QueryClient();
+    const gateway = new Gateway(queryClient, "ws://localhost/gateway", vi.fn());
+    gateway.connect("token-1");
+    lastSocket().triggerOpen();
+    lastSocket().triggerMessage({
+      op: "VOICE_STATE_UPDATE",
+      d: { channel_id: "channel-1", user_ids: ["user-1"] },
+    });
+
+    expect(
+      queryClient.getQueryData(["channels", "channel-1", "voicePresence"]),
+    ).toEqual(["user-1"]);
+  });
+
   it("upserts a FRIEND_REQUEST_CREATE event into the pending requests cache", () => {
     const queryClient = new QueryClient();
     const key = ["friends", "requests"];

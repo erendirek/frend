@@ -10,7 +10,9 @@ vi.mock("../lib/useCreateChannel", () => ({
   useCreateChannel: vi.fn(),
 }));
 
-function mockCreateChannel(overrides: Partial<ReturnType<typeof useCreateChannel>> = {}) {
+function mockCreateChannel(
+  overrides: Partial<ReturnType<typeof useCreateChannel>> = {},
+) {
   const mutate = vi.fn();
   vi.mocked(useCreateChannel).mockReturnValue({
     mutate,
@@ -48,17 +50,44 @@ describe("CreateChannelModal", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("submits the entered name for the selected guild", async () => {
+  it("submits the entered name for the selected guild, defaulting to a text channel", async () => {
     const mutate = mockCreateChannel();
-    useChatUiStore.setState({ selectedGuildId: "guild-1", isCreateChannelModalOpen: true });
+    useChatUiStore.setState({
+      selectedGuildId: "guild-1",
+      isCreateChannelModalOpen: true,
+    });
     const user = userEvent.setup();
 
     render(<CreateChannelModal />);
-    expect(screen.getByRole("dialog", { name: "Create a channel" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("dialog", { name: "Create a channel" }),
+    ).toBeInTheDocument();
     await user.type(screen.getByLabelText("Channel name"), "general");
     await user.click(screen.getByRole("button", { name: "Create" }));
 
     expect(useCreateChannel).toHaveBeenCalledWith("guild-1");
-    expect(mutate).toHaveBeenCalledWith("general", expect.anything());
+    expect(mutate).toHaveBeenCalledWith(
+      { name: "general", kind: "guild" },
+      expect.anything(),
+    );
+  });
+
+  it("submits kind: voice when the Voice option is selected", async () => {
+    const mutate = mockCreateChannel();
+    useChatUiStore.setState({
+      selectedGuildId: "guild-1",
+      isCreateChannelModalOpen: true,
+    });
+    const user = userEvent.setup();
+
+    render(<CreateChannelModal />);
+    await user.type(screen.getByLabelText("Channel name"), "lounge");
+    await user.click(screen.getByRole("radio", { name: "Voice" }));
+    await user.click(screen.getByRole("button", { name: "Create" }));
+
+    expect(mutate).toHaveBeenCalledWith(
+      { name: "lounge", kind: "voice" },
+      expect.anything(),
+    );
   });
 });

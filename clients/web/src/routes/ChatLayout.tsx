@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 
 import AddFriendModal from "../components/AddFriendModal";
 import Avatar from "../components/Avatar";
+import ChannelArea from "../components/ChannelArea";
 import ChannelSettingsModal from "../components/ChannelSettingsModal";
 import ConnectionStatus from "../components/ConnectionStatus";
 import CreateChannelModal from "../components/CreateChannelModal";
@@ -12,12 +13,12 @@ import FriendsPanel from "../components/FriendsPanel";
 import GuildSettingsModal from "../components/GuildSettingsModal";
 import JoinGuildModal from "../components/JoinGuildModal";
 import MemberListPanel from "../components/MemberListPanel";
-import MessageArea from "../components/MessageArea";
 import Sidebar from "../components/Sidebar";
 import Toaster from "../components/Toaster";
 import UserSearchModal from "../components/UserSearchModal";
 import { useGatewayConnection } from "../lib/useGatewayConnection";
 import { useMe } from "../lib/useMe";
+import { useVoiceConnection } from "../lib/useVoiceConnection";
 import { useChatUiStore } from "../store/chatUiStore";
 
 // The main authenticated chat shell. The URL is the source of truth for
@@ -32,6 +33,7 @@ export default function ChatLayout() {
     (state) => state.toggleSidebarOverlay,
   );
   const { status } = useGatewayConnection();
+  const { join, leave, toggleMute } = useVoiceConnection();
   const { data: me } = useMe();
 
   useEffect(() => {
@@ -69,7 +71,13 @@ export default function ChatLayout() {
         {guildId === "friends" ? (
           <FriendsPanel />
         ) : (
-          <MessageArea channelId={channelId ?? null} />
+          <ChannelArea
+            guildId={guildId ?? null}
+            channelId={channelId ?? null}
+            join={join}
+            leave={leave}
+            toggleMute={toggleMute}
+          />
         )}
         {guildId && guildId !== "dm" && guildId !== "friends" && (
           <MemberListPanel guildId={guildId} channelId={channelId ?? null} />
