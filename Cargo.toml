@@ -17,7 +17,7 @@ members = [
     "crates/db",
     "crates/auth",
     "services/api",
-    # "services/media",
+    "services/media",
 ]
 
 # Common metadata and dependency versions shared by all crates.
