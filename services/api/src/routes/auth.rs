@@ -12,11 +12,11 @@ use uuid::Uuid;
 use crate::error::ApiError;
 use crate::extractors::AuthUser;
 use crate::state::AppState;
-use crate::{jwt, password, refresh_token};
+use crate::{password, refresh_token};
 
 async fn issue_token_pair(state: &AppState, user_id: Uuid) -> Result<AuthTokens, AuthError> {
     let access_token =
-        jwt::issue_access_token(user_id, &state.jwt.secret, state.jwt.access_ttl_seconds)?;
+        frend_auth::issue_access_token(user_id, &state.jwt.secret, state.jwt.access_ttl_seconds)?;
 
     let raw_refresh = refresh_token::generate_raw();
     let hashed = refresh_token::hash(&raw_refresh);
@@ -133,7 +133,7 @@ pub async fn refresh(
         .revoke(existing.id, Some(new_token.id))
         .await?;
 
-    let access_token = jwt::issue_access_token(
+    let access_token = frend_auth::issue_access_token(
         existing.user_id,
         &state.jwt.secret,
         state.jwt.access_ttl_seconds,

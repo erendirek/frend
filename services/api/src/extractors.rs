@@ -4,7 +4,6 @@ use axum::http::request::Parts;
 use axum::http::{header, StatusCode};
 use uuid::Uuid;
 
-use crate::jwt;
 use crate::state::AppState;
 
 pub struct AuthUser {
@@ -29,7 +28,7 @@ impl FromRequestParts<AppState> for AuthUser {
             .strip_prefix("Bearer ")
             .ok_or((StatusCode::UNAUTHORIZED, "invalid authorization header"))?;
 
-        let claims = jwt::verify_access_token(token, &state.jwt.secret)
+        let claims = frend_auth::verify_access_token(token, &state.jwt.secret)
             .map_err(|_| (StatusCode::UNAUTHORIZED, "invalid or expired token"))?;
 
         Ok(AuthUser {

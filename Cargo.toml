@@ -6,6 +6,7 @@
 # Planned members:
 #   - crates/domain   (frend-domain)  — Phase 0/1
 #   - crates/db       (frend-db)      — Phase 0/1
+#   - crates/auth     (frend-auth)    — Phase 6
 #   - services/api    (frend-api)     — Phase 0
 #   - services/media  (frend-media)   — Phase 6
 
@@ -14,6 +15,7 @@ resolver = "2"
 members = [
     "crates/domain",
     "crates/db",
+    "crates/auth",
     "services/api",
     # "services/media",
 ]

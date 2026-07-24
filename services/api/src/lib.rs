@@ -13,7 +13,6 @@ mod extractors;
 mod friend_authz;
 mod gateway;
 mod guild_authz;
-mod jwt;
 pub mod openapi;
 mod password;
 mod refresh_token;

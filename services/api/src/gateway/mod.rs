@@ -23,7 +23,6 @@ use tokio::time::timeout;
 use uuid::Uuid;
 
 use crate::channel_authz::authorize_channel_access;
-use crate::jwt;
 use crate::state::AppState;
 
 #[derive(Debug, Deserialize)]
@@ -273,7 +272,7 @@ async fn identify(socket: &mut WebSocket, state: &AppState) -> Option<Uuid> {
         .await;
         return None;
     };
-    match jwt::verify_access_token(&token, &state.jwt.secret) {
+    match frend_auth::verify_access_token(&token, &state.jwt.secret) {
         Ok(claims) => Some(claims.sub),
         Err(_) => {
             let _ = send_event(

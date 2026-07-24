@@ -1,0 +1,15 @@
+[package]
+name = "frend-auth"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+frend-domain = { path = "../domain" }
+serde        = { workspace = true }
+thiserror    = { workspace = true }
+uuid         = { workspace = true }
+chrono       = { workspace = true }
+jsonwebtoken = { workspace = true }

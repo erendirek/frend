@@ -430,12 +430,12 @@ dependencies = [
  "axum",
  "chrono",
  "dotenvy",
+ "frend-auth",
  "frend-db",
  "frend-domain",
  "futures-util",
  "hex",
  "http-body-util",
- "jsonwebtoken",
  "rand",
  "serde",
  "serde_json",
@@ -448,6 +448,18 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "utoipa",
+ "uuid",
+]
+
+[[package]]
+name = "frend-auth"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "frend-domain",
+ "jsonwebtoken",
+ "serde",
+ "thiserror 2.0.19",
  "uuid",
 ]
 
