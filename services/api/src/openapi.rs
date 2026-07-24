@@ -34,6 +34,7 @@ use utoipa::{Modify, OpenApi};
         crate::routes::friends::list_friends,
         crate::routes::friends::unfriend,
         crate::routes::friends::block_user,
+        crate::routes::voice::join_voice,
     ),
     components(schemas(
         frend_domain::dto::RegisterRequest,
@@ -55,6 +56,7 @@ use utoipa::{Modify, OpenApi};
         frend_domain::dto::DmChannelResponse,
         frend_domain::dto::SendFriendRequestRequest,
         frend_domain::dto::FriendshipResponse,
+        frend_domain::dto::JoinVoiceResponse,
     )),
     tags(
         (name = "auth", description = "Registration, login, and session management"),
@@ -64,6 +66,7 @@ use utoipa::{Modify, OpenApi};
         (name = "dms", description = "One-to-one direct message channels"),
         (name = "users", description = "User search and lookup"),
         (name = "friends", description = "Friend requests and friendships"),
+        (name = "voice", description = "Voice channel join (services/media handshake)"),
     ),
     modifiers(&SecurityAddon)
 )]

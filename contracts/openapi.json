@@ -257,6 +257,51 @@
         ]
       }
     },
+    "/channels/{channel_id}/voice/join": {
+      "post": {
+        "tags": [
+          "voice"
+        ],
+        "operationId": "join_voice",
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Voice join details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoinVoiceResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a voice channel"
+          },
+          "403": {
+            "description": "Not a member of this guild"
+          },
+          "404": {
+            "description": "Channel not found"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
     "/dms": {
       "get": {
         "tags": [
@@ -1389,6 +1434,29 @@
           }
         }
       },
+      "JoinVoiceResponse": {
+        "type": "object",
+        "description": "Returned by `POST /channels/{channel_id}/voice/join`. `media_url` and\n`ice_servers` point the client at `services/media`, which may run on a\ncompletely different host (ADR 0007) — the client connects to it\ndirectly for WebRTC signaling, not through this API.",
+        "required": [
+          "voice_token",
+          "media_url",
+          "ice_servers"
+        ],
+        "properties": {
+          "ice_servers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "media_url": {
+            "type": "string"
+          },
+          "voice_token": {
+            "type": "string"
+          }
+        }
+      },
       "LoginRequest": {
         "type": "object",
         "required": [
@@ -1583,6 +1651,10 @@
     {
       "name": "friends",
       "description": "Friend requests and friendships"
+    },
+    {
+      "name": "voice",
+      "description": "Voice channel join (services/media handshake)"
     }
   ]
 }

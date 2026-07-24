@@ -176,6 +176,17 @@ impl From<&Channel> for ChannelResponse {
     }
 }
 
+/// Returned by `POST /channels/{channel_id}/voice/join`. `media_url` and
+/// `ice_servers` point the client at `services/media`, which may run on a
+/// completely different host (ADR 0007) — the client connects to it
+/// directly for WebRTC signaling, not through this API.
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub struct JoinVoiceResponse {
+    pub voice_token: String,
+    pub media_url: String,
+    pub ice_servers: Vec<String>,
+}
+
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 pub struct StartDmRequest {
     pub user_id: Uuid,

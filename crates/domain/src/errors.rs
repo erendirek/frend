@@ -54,6 +54,8 @@ pub enum GuildError {
     NotFound,
     #[error("channel not found")]
     ChannelNotFound,
+    #[error("this channel is not a voice channel")]
+    NotAVoiceChannel,
     #[error("you are not a member of this guild")]
     NotAMember,
     #[error("only the guild owner can do this")]

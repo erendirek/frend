@@ -55,6 +55,15 @@ pub enum ServerEvent {
     FriendRequestDecline {
         user_id: Uuid,
     },
+    /// Pushed when `services/media`'s internal webhook reports a
+    /// participant joining/leaving a voice channel (ADR 0007) — presence is
+    /// authoritative from the media service's own ICE connection state,
+    /// never persisted, and reuses this same channel-subscriber broadcast
+    /// as `MESSAGE_CREATE`/`PRESENCE_UPDATE`.
+    VoiceStateUpdate {
+        channel_id: Uuid,
+        user_ids: Vec<Uuid>,
+    },
     Error {
         message: String,
     },
@@ -77,6 +86,11 @@ pub struct GatewayState {
     /// whether they're subscribed to any channel. Keyed by user_id, then by
     /// conn_id to support multiple simultaneous connections (multi-tab).
     users: RwLock<HashMap<Uuid, HashMap<Uuid, mpsc::UnboundedSender<ServerEvent>>>>,
+    /// Who's currently in each voice channel, per `services/media`'s
+    /// presence webhook (ADR 0007) — not connections (voice participants
+    /// aren't connected to this gateway at all), just user ids for
+    /// broadcasting `VoiceStateUpdate` to the channel's text subscribers.
+    voice_channels: RwLock<HashMap<Uuid, HashSet<Uuid>>>,
 }
 
 impl GatewayState {
@@ -168,6 +182,55 @@ impl GatewayState {
                 let _ = tx.send(event.clone());
             }
         }
+    }
+
+    /// Records `user_id` as present in `channel_id`'s voice session and
+    /// broadcasts the updated participant list to the channel's text
+    /// subscribers.
+    pub fn voice_join(&self, channel_id: Uuid, user_id: Uuid) {
+        let user_ids = {
+            let mut guard = self
+                .voice_channels
+                .write()
+                .unwrap_or_else(|e| e.into_inner());
+            let members = guard.entry(channel_id).or_default();
+            members.insert(user_id);
+            members.iter().copied().collect()
+        };
+        self.broadcast(
+            channel_id,
+            ServerEvent::VoiceStateUpdate {
+                channel_id,
+                user_ids,
+            },
+        );
+    }
+
+    /// Removes `user_id` from `channel_id`'s voice session and broadcasts
+    /// the updated participant list.
+    pub fn voice_leave(&self, channel_id: Uuid, user_id: Uuid) {
+        let user_ids = {
+            let mut guard = self
+                .voice_channels
+                .write()
+                .unwrap_or_else(|e| e.into_inner());
+            let Some(members) = guard.get_mut(&channel_id) else {
+                return;
+            };
+            members.remove(&user_id);
+            let remaining = members.iter().copied().collect();
+            if members.is_empty() {
+                guard.remove(&channel_id);
+            }
+            remaining
+        };
+        self.broadcast(
+            channel_id,
+            ServerEvent::VoiceStateUpdate {
+                channel_id,
+                user_ids,
+            },
+        );
     }
 }
 

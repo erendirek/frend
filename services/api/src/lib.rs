@@ -88,6 +88,14 @@ pub fn app(pool: PgPool) -> Router {
             axum::routing::delete(routes::friends::unfriend),
         )
         .route("/friends/:user_id/block", post(routes::friends::block_user))
+        .route(
+            "/channels/:channel_id/voice/join",
+            post(routes::voice::join_voice),
+        )
+        .route(
+            "/internal/voice/state",
+            post(routes::voice::internal_voice_state),
+        )
         .route("/gateway", get(gateway::ws_handler))
         .layer(CorsLayer::permissive())
         .with_state(state)

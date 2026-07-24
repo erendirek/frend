@@ -84,6 +84,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/channels/{channel_id}/voice/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["join_voice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/dms": {
         parameters: {
             query?: never;
@@ -425,6 +441,17 @@ export interface components {
             /** Format: date-time */
             updated_at: string;
         };
+        /**
+         * @description Returned by `POST /channels/{channel_id}/voice/join`. `media_url` and
+         *     `ice_servers` point the client at `services/media`, which may run on a
+         *     completely different host (ADR 0007) — the client connects to it
+         *     directly for WebRTC signaling, not through this API.
+         */
+        JoinVoiceResponse: {
+            ice_servers: string[];
+            media_url: string;
+            voice_token: string;
+        };
         LoginRequest: {
             email: string;
             password: string;
@@ -670,6 +697,49 @@ export interface operations {
                 };
             };
             /** @description Invalid content */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a member of this guild */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Channel not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    join_voice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                channel_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Voice join details */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinVoiceResponse"];
+                };
+            };
+            /** @description Not a voice channel */
             400: {
                 headers: {
                     [name: string]: unknown;
