@@ -25,18 +25,24 @@ logs:
 
 # --- Development ---
 
-# Develop backend + web together
+# Develop backend + media + web together
 dev: up
     #!/usr/bin/env bash
     set -euo pipefail
     trap 'kill 0' EXIT
     cargo run -p frend-api &
+    cargo run -p frend-media &
     pnpm --filter @frend/web dev &
     wait
 
 # Run the backend
 api:
     cargo run -p frend-api
+
+# Run the voice SFU (services/media) — same host as api for local dev; see
+# docker/README.md for standalone/remote deployment.
+media:
+    cargo run -p frend-media
 
 # Run the web client
 web:
