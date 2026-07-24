@@ -525,3 +525,148 @@ async fn join(
     let _ = to_client.send(ToClient::Answer(answer));
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn fresh_rtc() -> Rtc {
+        Rtc::builder().build(Instant::now())
+    }
+
+    fn test_config() -> Config {
+        Config {
+            host: "127.0.0.1".parse().unwrap(),
+            port: 0,
+            public_ip: "127.0.0.1".parse().unwrap(),
+            jwt_secret: "test-secret".to_string(),
+            api_internal_url: "http://127.0.0.1:1".to_string(),
+            internal_secret: "shh".to_string(),
+        }
+    }
+
+    fn make_client(conn_id: ConnId, channel_id: Uuid) -> Client {
+        let (to_client, _rx) = mpsc::unbounded_channel();
+        Client {
+            conn_id,
+            user_id: Uuid::new_v4(),
+            channel_id,
+            rtc: fresh_rtc(),
+            to_client,
+            pending: None,
+            tracks_in: Vec::new(),
+            tracks_out: Vec::new(),
+            reported_connected: false,
+        }
+    }
+
+    #[test]
+    fn negotiate_if_needed_opens_pending_tracks_and_sends_renegotiate_offer() {
+        let mut rtc = fresh_rtc();
+        let mut tracks_out = vec![TrackOut {
+            origin: Uuid::new_v4(),
+            state: TrackOutState::ToOpen,
+        }];
+        let mut pending = None;
+        let (tx, mut rx) = mpsc::unbounded_channel();
+
+        let changed = negotiate_if_needed(&mut rtc, &mut tracks_out, &mut pending, &tx);
+
+        assert!(changed);
+        assert!(pending.is_some());
+        assert!(matches!(tracks_out[0].state, TrackOutState::Negotiating(_)));
+        let sent = rx.try_recv().expect("expected a RenegotiateOffer");
+        assert!(matches!(sent, ToClient::RenegotiateOffer(_)));
+    }
+
+    #[test]
+    fn negotiate_if_needed_is_noop_while_a_negotiation_is_already_pending() {
+        let mut rtc = fresh_rtc();
+        let mut tracks_out = vec![TrackOut {
+            origin: Uuid::new_v4(),
+            state: TrackOutState::ToOpen,
+        }];
+        let mut pending = None;
+        let (tx, mut rx) = mpsc::unbounded_channel();
+        negotiate_if_needed(&mut rtc, &mut tracks_out, &mut pending, &tx);
+        rx.try_recv().expect("first RenegotiateOffer");
+
+        tracks_out.push(TrackOut {
+            origin: Uuid::new_v4(),
+            state: TrackOutState::ToOpen,
+        });
+        let changed = negotiate_if_needed(&mut rtc, &mut tracks_out, &mut pending, &tx);
+
+        assert!(!changed);
+        assert!(
+            matches!(tracks_out[1].state, TrackOutState::ToOpen),
+            "the second track should be untouched until the pending negotiation resolves"
+        );
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn negotiate_if_needed_is_noop_with_no_tracks_to_open() {
+        let mut rtc = fresh_rtc();
+        let mut tracks_out: Vec<TrackOut> = vec![];
+        let mut pending = None;
+        let (tx, mut rx) = mpsc::unbounded_channel();
+
+        let changed = negotiate_if_needed(&mut rtc, &mut tracks_out, &mut pending, &tx);
+
+        assert!(!changed);
+        assert!(pending.is_none());
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn track_open_seeds_a_to_open_track_on_other_clients_in_the_same_channel_only() {
+        let channel_id = Uuid::new_v4();
+        let origin = Uuid::new_v4();
+        let mut clients = vec![
+            make_client(origin, channel_id),
+            make_client(Uuid::new_v4(), channel_id),
+        ];
+        let config = test_config();
+
+        propagate(
+            &config,
+            &mut clients,
+            Propagated::TrackOpen { channel_id, origin },
+        );
+
+        assert!(
+            clients[0].tracks_out.is_empty(),
+            "the origin client should not receive its own track back"
+        );
+        assert_eq!(clients[1].tracks_out.len(), 1);
+        assert_eq!(clients[1].tracks_out[0].origin, origin);
+        assert!(matches!(
+            clients[1].tracks_out[0].state,
+            TrackOutState::ToOpen
+        ));
+    }
+
+    #[test]
+    fn track_open_does_not_cross_channels() {
+        let channel_a = Uuid::new_v4();
+        let channel_b = Uuid::new_v4();
+        let origin = Uuid::new_v4();
+        let mut clients = vec![
+            make_client(origin, channel_a),
+            make_client(Uuid::new_v4(), channel_b),
+        ];
+        let config = test_config();
+
+        propagate(
+            &config,
+            &mut clients,
+            Propagated::TrackOpen {
+                channel_id: channel_a,
+                origin,
+            },
+        );
+
+        assert!(clients[1].tracks_out.is_empty());
+    }
+}
